@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>顧客課題診断ダッシュボード v5｜Digital Identity</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── Reset & Base ── */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;font-size:14px;background:#f8fafc;color:#111827}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#f1f5f9}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px}
+
+/* ── Header ── */
+.hdr{background:#fff;border-bottom:1px solid #e5e7eb;padding:12px 24px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100}
+.hdr-logo{font-size:16px;font-weight:700;color:#059669;letter-spacing:-.3px}
+.hdr-div{width:1px;height:18px;background:#e5e7eb}
+.hdr-title{font-size:15px;font-weight:600;color:#111827}
+.hdr-sub{font-size:12px;color:#6b7280;margin-left:3px}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600}
+.bg{background:#d1fae5;color:#065f46}
+.bw{background:#fef3c7;color:#92400e}
+.bb{background:#dbeafe;color:#1d4ed8}
+
+/* ── Layout ── */
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 80px}
+.col{display:flex;flex-direction:column;gap:16px}
+
+/* ── Progress ── */
+.prog{background:#fff;border-radius:12px;border:1px solid #e5e7eb;padding:14px 18px}
+.prog-meta{display:flex;justify-content:space-between;margin-bottom:8px}
+.prog-lbl{font-size:11px;color:#6b7280}
+.prog-pct{font-size:11px;font-weight:600}
+.steps{display:flex;align-items:center}
+.dot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.dd{background:#d1fae5;color:#065f46}.da{background:#059669;color:#fff}.di{background:#f3f4f6;color:#9ca3af;border:1px solid #e5e7eb}
+.slbl{font-size:10px;margin-left:4px;white-space:nowrap;color:#9ca3af}
+.slbl.on{color:#111827;font-weight:600}
+.sline{flex:1;height:1px;background:#e5e7eb;margin:0 4px}
+.sline.done{background:#10b981}
+.pbar{height:3px;background:#e5e7eb;border-radius:2px;overflow:hidden;margin-top:10px}
+.pbfill{height:100%;background:#059669;border-radius:2px;transition:width .35s}
+
+/* ── Card ── */
+.card{background:#fff;border-radius:12px;border:1px solid #e5e7eb;box-shadow:0 1px 3px rgba(0,0,0,.05);overflow:hidden}
+.card-hdr{padding:13px 18px;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;gap:8px}
+.card-ico{font-size:16px}
+.card-ttl{font-size:14px;font-weight:600;color:#111827}
+.card-meta{font-size:11px;color:#6b7280;margin-left:auto}
+.card-body{padding:18px}
+
+/* ── Form ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.frow{margin-bottom:14px}
+.frow:last-child{margin-bottom:0}
+.flbl{font-size:12px;font-weight:600;color:#374151;margin-bottom:5px;display:flex;align-items:center;gap:5px}
+.req{color:#ef4444;font-weight:700}
+.opt{font-size:10px;padding:1px 7px;border-radius:99px;background:#f3f4f6;color:#6b7280;font-weight:500}
+input[type=text],input[type=date],select,textarea{
+  width:100%;padding:10px 14px;border:1px solid #e5e7eb;border-radius:9px;
+  font-size:14px;font-family:'Inter',sans-serif;color:#111827;background:#fff;
+  outline:none;transition:border .15s,box-shadow .15s;line-height:1.5
+}
+input[type=text]:focus,input[type=date]:focus,select:focus,textarea:focus{
+  border-color:transparent;box-shadow:0 0 0 2.5px #059669
+}
+input.err,select.err{border-color:#fca5a5;box-shadow:0 0 0 2px rgba(239,68,68,.12)}
+textarea{resize:vertical;min-height:72px}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%236b7280' viewBox='0 0 16 16'%3E%3Cpath d='M8 10.5l-4-4h8z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:40px;cursor:pointer}
+.err-msg{font-size:11px;color:#dc2626;margin-top:4px}
+.hint-txt{font-size:11px;color:#9ca3af;margin-top:4px}
+
+/* ── Alert ── */
+.al{display:flex;align-items:flex-start;gap:9px;padding:11px 14px;border-radius:9px;font-size:12px;line-height:1.6}
+.al-err{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+.al-info{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.al-warn{background:#fffbeb;color:#92400e;border:1px solid #fde68a}
+.al-ico{flex-shrink:0;font-size:14px}
+
+/* ── Reply Type ── */
+.reply-card{padding:12px 8px;border-radius:10px;border:2px solid #e5e7eb;background:#fff;cursor:pointer;text-align:center;transition:all .15s;display:block;width:100%}
+.reply-card:hover{border-color:#d1d5db;background:#f9fafb}
+.reply-card.sel{border-color:#059669;background:#f0fdf4}
+.reply-ico{font-size:22px;display:block;margin-bottom:4px}
+.reply-nm{font-size:11px;font-weight:600;color:#111827;display:block}
+.reply-nm.s{color:#065f46}
+.reply-ds{font-size:9px;color:#6b7280;display:block;margin-top:2px}
+
+/* ── Category ── */
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.cat-card{padding:13px;border-radius:10px;border:2px solid #e5e7eb;background:#fff;cursor:pointer;text-align:left;transition:all .15s;display:block;width:100%}
+.cat-card:hover{border-color:#d1d5db;background:#f9fafb}
+.cat-card.sel{border-color:#059669;background:#f0fdf4}
+.cat-ico{font-size:18px;display:block;margin-bottom:5px}
+.cat-nm{font-size:12px;font-weight:600;color:#111827}
+.cat-nm.s{color:#065f46}
+.cat-ck{font-size:10px;color:#059669;font-weight:600;display:block;margin-top:4px}
+
+/* ── Challenge List ── */
+.chl{display:flex;flex-direction:column;gap:5px}
+.chi{display:flex;align-items:center;gap:9px;padding:10px 13px;border-radius:8px;border:1px solid #e5e7eb;cursor:pointer;font-size:13px;color:#374151;transition:all .15s;line-height:1.4}
+.chi:hover{background:#f9fafb;border-color:#d1d5db}
+.chi.sel{background:#f0fdf4;border-color:#059669;color:#065f46}
+.cbx{width:18px;height:18px;border-radius:5px;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px}
+.nbadge{font-size:9px;padding:2px 6px;border-radius:99px;background:#fef3c7;color:#92400e;font-weight:700;margin-left:5px;vertical-align:middle}
+
+/* ── Other textarea in step2 ── */
+.other-area{margin-top:10px;padding:12px 14px;background:#fafafa;border-radius:8px;border:1px solid #f3f4f6}
+.other-label{font-size:11px;font-weight:600;color:#6b7280;margin-bottom:6px;display:flex;align-items:center;gap:5px}
+
+/* ── Drill accordion ── */
+.dc{border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;margin-bottom:9px}
+.dh{padding:12px 15px;background:#f9fafb;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:background .15s;border-bottom:1px solid #f3f4f6}
+.dh:hover{background:#f3f4f6}
+.dht{font-size:13px;font-weight:600;color:#111827;display:flex;align-items:center;gap:7px}
+.dtg{font-size:11px;color:#6b7280;font-weight:500}
+.db{padding:14px 16px}
+.dsec{margin-bottom:14px}.dsec:last-child{margin-bottom:0}
+.dsl{font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#9ca3af;margin-bottom:8px}
+/* per-question drill item */
+.dq-wrap{border:1px solid #f3f4f6;border-radius:8px;padding:12px;margin-bottom:8px;background:#fdfdfd}
+.dq-wrap:last-child{margin-bottom:0}
+.dq-text{font-size:12px;font-weight:600;color:#374151;margin-bottom:10px;line-height:1.5;display:flex;align-items:flex-start;gap:7px}
+.qmark{background:#fef3c7;color:#92400e;font-size:10px;font-weight:800;padding:2px 7px;border-radius:5px;flex-shrink:0;margin-top:1px}
+/* has/hasn't answer toggle */
+.ans-toggle{display:flex;gap:7px;margin-bottom:8px}
+.ans-btn{flex:1;padding:7px 10px;border-radius:7px;border:1.5px solid #e5e7eb;background:#fff;font-size:12px;font-weight:500;cursor:pointer;text-align:center;transition:all .15s;font-family:'Inter',sans-serif;color:#374151}
+.ans-btn:hover{border-color:#d1d5db;background:#f9fafb}
+.ans-btn.yes{border-color:#059669;background:#f0fdf4;color:#065f46}
+.ans-btn.no{border-color:#f59e0b;background:#fffbeb;color:#92400e}
+.ans-field{margin-top:8px}
+.ans-field textarea{min-height:60px;font-size:12px;padding:8px 12px}
+/* method suggestion */
+.method-box{margin-top:8px;padding:10px 12px;background:#fffbeb;border-radius:7px;border:1px solid #fde68a}
+.method-title{font-size:10px;font-weight:700;color:#92400e;margin-bottom:5px;letter-spacing:.05em;text-transform:uppercase}
+.method-items{list-style:none;display:flex;flex-direction:column;gap:4px}
+.method-item{font-size:11px;color:#78350f;display:flex;align-items:flex-start;gap:6px;line-height:1.5}
+.method-item::before{content:"→";color:#d97706;flex-shrink:0;font-weight:700}
+
+/* cause / approach */
+.cause-item{font-size:11px;color:#374151;padding:4px 0 4px 10px;border-left:2px solid #fbbf24;margin-bottom:4px;line-height:1.5}
+.ap-item{font-size:11px;color:#374151;padding:3px 0 3px 12px;position:relative;line-height:1.5}
+.ap-item::before{content:"·";position:absolute;left:4px;color:#9ca3af}
+.og{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.oc{padding:10px 12px;border-radius:8px}
+.oq{background:#eff6ff;border:1px solid #bfdbfe}
+.on2{background:#f0fdf4;border:1px solid #bbf7d0}
+.ol{font-size:9px;font-weight:700;margin-bottom:5px;text-transform:uppercase;letter-spacing:.06em}
+.oq .ol{color:#1d4ed8}.on2 .ol{color:#15803d}
+.oi{font-size:10px;color:#374151;padding-left:9px;position:relative;margin-bottom:3px;line-height:1.4}
+.oi::before{content:"·";position:absolute;left:2px;color:#9ca3af}
+.sv-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.sv-tag{font-size:10px;padding:2px 9px;border-radius:99px;background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;font-weight:500}
+.sv-lbl{font-size:10px;color:#9ca3af;margin-right:3px;align-self:center}
+.divider{height:1px;background:#f3f4f6;margin:12px 0}
+
+/* ── Summary ── */
+.stbl{width:100%;font-size:13px;border-collapse:collapse}
+.stbl tr{border-bottom:1px solid #f3f4f6}.stbl tr:last-child{border-bottom:none}
+.stbl td{padding:9px 0;vertical-align:top}
+.sk{width:130px;color:#6b7280;font-weight:500;padding-right:12px}
+.sv2{color:#111827;line-height:1.6}
+
+/* ── Report / Next pages ── */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.stat-c{background:#f9fafb;border-radius:9px;padding:12px;text-align:center;border:1px solid #f3f4f6}
+.stat-n{font-size:22px;font-weight:700;color:#059669}
+.stat-l{font-size:10px;color:#6b7280;margin-top:2px}
+.ch-bdg{display:inline-flex;align-items:center;padding:3px 9px;border-radius:8px;font-size:11px;font-weight:500;background:#f0fdf4;color:#065f46;border:1px solid #bbf7d0;margin:2px}
+.rpt-sec{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#9ca3af;margin-bottom:10px}
+.outline-block{border:1px solid #e5e7eb;border-radius:9px;padding:14px;margin-bottom:10px}
+.outline-h1{font-size:15px;font-weight:700;color:#111827;margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.outline-h2{font-size:12px;font-weight:600;color:#374151;margin-top:8px;margin-bottom:4px}
+.outline-li{font-size:12px;color:#6b7280;padding-left:12px;position:relative;margin-bottom:3px;line-height:1.5}
+.outline-li::before{content:"·";position:absolute;left:3px;color:#9ca3af}
+.svc-detail-card{border:1px solid #e5e7eb;border-radius:9px;padding:14px;margin-bottom:10px;display:flex;gap:12px}
+.svc-ico-wrap{width:40px;height:40px;border-radius:9px;background:#f0fdf4;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.svc-content{flex:1}
+.svc-nm{font-size:14px;font-weight:600;color:#111827;margin-bottom:3px}
+.svc-desc{font-size:12px;color:#6b7280;line-height:1.5;margin-bottom:6px}
+.svc-kpi{display:flex;flex-wrap:wrap;gap:4px}
+.svc-kpi-tag{font-size:10px;padding:2px 8px;border-radius:99px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.priority-bar{height:4px;border-radius:2px;background:#e5e7eb;margin-top:6px;overflow:hidden}
+.priority-fill{height:100%;border-radius:2px;background:#059669}
+
+/* ── Buttons ── */
+.btn-row{display:flex;justify-content:space-between;align-items:center;padding:13px 18px;background:#fff;border-top:1px solid #f3f4f6;border-radius:0 0 12px 12px;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:9px;font-size:13px;font-weight:500;font-family:'Inter',sans-serif;cursor:pointer;border:none;transition:all .15s}
+.btn-p{background:#059669;color:#fff}.btn-p:hover{background:#047857}
+.btn-s{background:#fff;color:#374151;border:1px solid #e5e7eb}.btn-s:hover{background:#f9fafb}
+.btn-g{background:transparent;color:#6b7280;padding:10px 12px}.btn-g:hover{color:#374151;background:#f3f4f6}
+.btn-ind{background:#4f46e5;color:#fff}.btn-ind:hover{background:#4338ca}
+.btn-em{background:#0d9488;color:#fff}.btn-em:hover{background:#0f766e}
+/* Next page nav */
+.next-tab{display:flex;gap:4px;margin-bottom:0;padding:12px 18px;border-bottom:1px solid #f3f4f6;background:#fff;overflow-x:auto}
+.ntab{padding:7px 14px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;border:none;font-family:'Inter',sans-serif;background:transparent;color:#6b7280;white-space:nowrap;transition:all .15s}
+.ntab:hover{background:#f3f4f6;color:#374151}
+.ntab.on{background:#059669;color:#fff}
+
+/* ── Complete ── */
+.cpl{text-align:center;padding:36px 20px}
+.cpl-ico{width:64px;height:64px;border-radius:50%;background:#d1fae5;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:26px;font-weight:700;color:#059669}
+.cpl-actions{display:flex;flex-direction:column;gap:9px;max-width:300px;margin:24px auto 0}
+
+/* ── Print / PDF ── */
+.btn-print{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:9px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid #e5e7eb;background:#fff;color:#374151;font-family:inherit}
+.btn-print:hover{background:#f9fafb}
+
+@media print {
+  /* 画面UIを非表示 */
+  .hdr, .prog, .btn-row, .next-tab, .al, .btn-print-wrap,
+  .btn-em, .btn-ind, #ai-btn, #ai-area { display:none !important; }
+
+  body { background:#fff !important; font-size:11pt; color:#000; }
+  .wrap { max-width:100%; padding:0 8px; }
+  .card { box-shadow:none !important; border:1px solid #ccc !important; break-inside:avoid; margin-bottom:12pt; }
+  .card-hdr { padding:8px 14px !important; }
+
+  /* 全タブを展開して印刷 */
+  .print-all-tabs { display:block !important; }
+  .next-tab + * { display:block !important; }
+
+  /* ページ区切り */
+  .print-page-break { page-break-before:always; }
+
+  /* 印刷ヘッダー */
+  .print-header { display:block !important; }
+}
+/* 画面では非表示 */
+.print-header { display:none; }
+.print-all-tabs { display:none; }
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <span class="hdr-logo" id="hdr-logo" style="display:flex;align-items:center;gap:6px"></span>
+  <div class="hdr-div"></div>
+  <span class="hdr-sub" id="hdr-sub">基本情報</span>
+  <div class="hdr-r">
+    <span id="hdr-num" style="font-size:11px;color:#6b7280">1/5</span>
+    <span class="badge bw" id="hdr-pct">0%</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="col" id="root"></div>
+</div>
+
+<!-- 印刷専用コンテナ（画面では非表示・印刷時のみ展開） -->
+<div id="print-all-content" class="wrap print-all-tabs" style="display:none"></div>
+
+<script>
+// ═══════════════════════════════════════════
+//  ★ カスタマイズ設定（ここだけ編集してください）
+// ═══════════════════════════════════════════
+const CONFIG = {
+  // ── 会社情報 ──────────────────────────────
+  company: {
+    name:    'Digital Identity',          // ヘッダー・印刷に使用
+    address: '東京都渋谷区恵比寿 ／ 大阪・福岡・札幌・名古屋 拠点',
+    tagline: '業種業界問わず案件継続率90%以上',
+    logoColors: ['#e03131','#1971c2','#1971c2','#e03131'], // 2×2ドット左上→右下
+  },
+
+  // ── ブランドカラー ────────────────────────
+  color: {
+    primary:   '#059669',  // 緑（選択・ボタン）
+    primary_l: '#f0fdf4',  // 薄い緑（選択背景）
+    primary_b: '#d1fae5',  // 緑バッジ背景
+  },
+
+  // ── アプリタイトル ────────────────────────
+  appTitle: '顧客課題診断ダッシュボード',
+  appVersion: 'v5',
+
+  // ── 回答内容の種別（種類・アイコン・説明は自由に変更可） ──
+  replyTypes: [
+    {id:'proposal', i:'📋', n:'提案書',   d:'サービス・施策提案'},
+    {id:'analysis', i:'📊', n:'分析結果', d:'データ分析レポート'},
+    {id:'report',   i:'📄', n:'レポート', d:'定期・進捗報告'},
+    {id:'response', i:'💬', n:'返答',     d:'質問・相談への回答'},
+    {id:'strategy', i:'🗺', n:'戦略資料', d:'中長期ロードマップ'},
+  ],
+
+  // ── 業界リスト（追加・削除・順序変更可） ──
+  industries: [
+    'EC・通販','小売・ショッピング','製造業','建設・不動産','医療・ヘルスケア',
+    'IT・SaaS','教育・スクール','飲食・フード','金融・保険','美容・ウェルネス',
+    'HR・採用','メディア・コンテンツ','物流・運輸','観光・ホテル','その他',
+  ],
+
+  // ── 推奨サービスマスタ（id はDRデータのsvフィールドと一致させること） ──
+  services: {
+    'AD事業':          {ico:'📣', tag:'Digital Marketing', desc:'Google・Yahoo!・Meta・LINE等を横断した広告戦略立案〜運用改善。プレミアGoogle Partner保有。事業指標を見据えたCPA・ROAS改善にコミット。', kpi:['CPA改善','ROAS向上','CV数拡大']},
+    'SEO事業':         {ico:'🔍', tag:'Digital Marketing', desc:'アルゴリズム研究から内部施工・コンテンツ制作・実装ディレクションまで一気通貫。', kpi:['自然検索流入増','重要KW順位1位','オウンドメディア構築']},
+    'CONTENTS事業':    {ico:'✍️', tag:'Digital Marketing', desc:'KW調査→企画→ライティング→納品まで一括対応。オウンドメディアの立ち上げ・運営も支援。', kpi:['自然検索流入増','コンテンツCV向上','オウンドメディア立ち上げ']},
+    'AD CREATIVE事業': {ico:'🎯', tag:'Digital Marketing', desc:'LP・バナー・動画を高速でPDCAし、CPC低下×CVR向上を同時に実現。', kpi:['CVR向上','CPC削減','CPA改善']},
+    'CREATIVE事業':    {ico:'🖥', tag:'Digital Marketing', desc:'集客から成果まで機能するWEBサイト・LPを制作。UX監査→SEO施工まで実施。', kpi:['CVR向上','サイトリニューアル','UI/UX改善']},
+    'SNS/PR事業':      {ico:'💬', tag:'Digital Marketing', desc:'Instagram・TikTok運用代行（150社以上実績）、インフルエンサーキャスティング。', kpi:['エンゲージメント向上','ブランド認知獲得','フォロワー増加']},
+    'コンサルティング事業':    {ico:'🗺', tag:'Marketing DX', desc:'KGI/KPIツリー設計、全体戦略立案、施策の優先順位付けまで包括的に支援。', kpi:['全体KPI設計','施策ロードマップ策定','PDCA高速化']},
+    'DXコンサルティング事業':  {ico:'⚡', tag:'Marketing DX', desc:'マーケティングダッシュボード構築・MAオートメーション構築まで一気通貫。', kpi:['意思決定高速化','業務自動化','工数削減']},
+    'DATA事業':        {ico:'📈', tag:'Marketing DX', desc:'GA4・広告データ・CRMデータを統合したマーケティングダッシュボードを構築。', kpi:['KPIリアルタイム可視化','レポート自動化','施策PDCA高速化']},
+    'インハウス支援':  {ico:'🏠', tag:'支援', desc:'スキルギャップ分析から教育プログラム設計・移行ロードマップ策定まで対応。', kpi:['内製化率向上','工数削減','スキル習熟']},
+  },
+};
+// ════════════════════════════════════════════
+//  （以下は通常変更不要）
+// ════════════════════════════════════════════
+
+// ═══════════════════════════════════════════
+//  MASTER DATA
+// ═══════════════════════════════════════════
+const STEPS = ['基本情報','課題カテゴリ','課題の詳細','深掘り診断','確認・出力'];
+
+// CONFIG から参照（カスタマイズは CONFIG を編集してください）
+const INDUSTRIES = CONFIG.industries;
+const RT = CONFIG.replyTypes;
+
+const CATS = [
+  {id:'acq',n:'集客課題',i:'📡',ch:[
+    {id:'seo', l:'SEO順位が低い・下がった'},
+    {id:'acc', l:'アクセス数が少ない・減少'},
+    {id:'inf', l:'指名検索以外の流入がない'},
+    {id:'cpa', l:'広告のCPA・CPOが高い'},
+    {id:'newc',l:'新規顧客の獲得が停滞'},
+  ]},
+  {id:'cvr',n:'転換課題',i:'🔄',ch:[
+    {id:'cv2', l:'CVRが低い・改善しない'},
+    {id:'uix', l:'UI/UXに問題がある'},
+    {id:'lp',  l:'LP・サイトの改善点が不明'},
+    {id:'hd2', l:'コンバージョンが頭打ち'},
+    {id:'cart',l:'カート離脱率が高い'},
+  ]},
+  {id:'ana',n:'分析・戦略課題',i:'📊',ch:[
+    {id:'dta', l:'データはあるが活用できていない'},
+    {id:'msr', l:'施策の効果測定ができていない'},
+    {id:'pri', l:'どの施策に注力すべきか不明'},
+    {id:'cop', l:'競合分析ができていない'},
+    {id:'dec', l:'意思決定に時間がかかる'},
+    {id:'cnw', l:'競合分析が必要',        isNew:true},
+    {id:'mkt', l:'市場調査が不足',         isNew:true},
+    {id:'kpi', l:'KPI設定ができていない',  isNew:true},
+    {id:'roi', l:'ROI計測ができていない',  isNew:true},
+    {id:'bdg', l:'予算配分が不明確',       isNew:true},
+  ]},
+  {id:'ops',n:'運用課題',i:'⚙️',ch:[
+    {id:'rsc', l:'社内リソースが不足'},
+    {id:'cst', l:'工数・コストを削減したい'},
+    {id:'inh', l:'インハウス化を進めたい'},
+    {id:'sil', l:'属人化を解消したい'},
+    {id:'tol', l:'ツールを導入したが使いこなせない'},
+  ]},
+  {id:'bnd',n:'ブランド・コンテンツ課題',i:'🎨',ch:[
+    {id:'awn', l:'ブランド認知度が低い'},
+    {id:'cnt', l:'コンテンツ制作が追いつかない'},
+    {id:'omd', l:'オウンドメディアを始めたい'},
+    {id:'sns', l:'SNSでのエンゲージメントが低い'},
+    {id:'cre', l:'クリエイティブの質を上げたい'},
+  ]},
+];
+
+// ─ Drill data: q=questions, ca=causes, ap=approaches, ql=qual, qn=quant, sv=services
+// methods[i] = 回答なし時の情報収集手法（question index別）
+const DR = {
+  seo:{
+    q:['SEO順位が落ちた時期・きっかけは分かりますか？','コンテンツ量・品質で競合に差をつけられていますか？','技術的SEO（表示速度・構造化データ）の問題を把握していますか？'],
+    methods:[
+      ['Googleサーチコンソール→検索パフォーマンス→期間比較で下落タイミングを確認','Googleアルゴリズム更新履歴サイト（e.g. Semrush Sensor）で照合'],
+      ['SEMrushまたはAhrefsで競合コンテンツ量・品質をスコア比較','自社KW一覧と競合の上位記事を比較し、ギャップを特定'],
+      ['Google PageSpeed Insightsでスコアを確認（目標: PC90+/SP70+）','Google Search Console→ウェブに関する主な指標でCore Web Vitalsを確認'],
+    ],
+    ca:['Googleアルゴリズム更新の影響','コンテンツの質・量で競合に負けている','技術的SEO（Core Web Vitals）未対応'],
+    ap:['検索エンジン評価診断（技術・コンテンツ・被リンク）','競合サイト比較分析','コンテンツギャップ分析'],
+    ql:['SEO診断レポート','施策ロードマップ（優先順位付き）'],
+    qn:['検索順位推移レポート（主要KW一覧）','競合比較表（DR・被リンク・推定流入）'],
+    sv:['SEO事業','CONTENTS事業','DATA事業'],
+  },
+  acc:{
+    q:['流入が減少しているチャネルは特定できていますか？','特定のキャンペーン・ページで急落はありましたか？'],
+    methods:[
+      ['GA4→集客→トラフィック獲得でチャネル別セッション数を前年同期と比較'],
+      ['GA4→レポート→ページとスクリーンで流入が落ちたページを特定'],
+    ],
+    ca:['SEO流入の減少（アルゴリズム更新・競合強化）','広告予算削減または効率悪化','競合サイトへの流入移動'],
+    ap:['流入経路別トレンド分析','時系列比較分析（前年同月比）','チャネル別ボトルネック特定'],
+    ql:['流入減少原因特定レポート','チャネル別回復ロードマップ'],
+    qn:['チャネル別流入数推移グラフ','前年比較レポート（%・実数）'],
+    sv:['DATA事業','SEO事業','コンサルティング事業'],
+  },
+  inf:{
+    q:['指名検索（社名・ブランド名）の検索ボリュームは把握していますか？','非指名キーワードでの上位表示状況を確認していますか？'],
+    methods:[
+      ['Googleサーチコンソール→クエリで「ブランド名」を除外した純粋な指名比率を確認','Googleキーワードプランナーで指名KW月間検索数を調査'],
+      ['SEMrush / Ahrefsで自社ドメインの上位KW一覧を取得し、非指名比率を算出'],
+    ],
+    ca:['ブランド認知度が低くターゲットが検索しない','非指名KWのSEO対策が未着手'],
+    ap:['非指名キーワード機会分析','コンテンツマーケティング戦略立案'],
+    ql:['非指名流入拡大戦略書','コンテンツ企画書'],
+    qn:['ターゲットKW検索ボリューム一覧','コンテンツ制作ROI試算'],
+    sv:['SEO事業','CONTENTS事業','SNS/PR事業'],
+  },
+  cpa:{
+    q:['現在のCPA・CPOの数値と目標値を把握していますか？','どのキャンペーン・クリエイティブで悪化していますか？'],
+    methods:[
+      ['各広告媒体の管理画面またはGA4でキャンペーン別CPA・ROAS・コンバージョン数を確認'],
+      ['広告管理画面でクリエイティブ別CTR・CVRを比較し、疲弊素材を特定'],
+    ],
+    ca:['クリエイティブの疲弊（同一素材の長期運用）','オーディエンス設定の非最適化','LPのCVR低下'],
+    ap:['キャンペーン別効率分析','クリエイティブA/Bテスト設計'],
+    ql:['広告運用改善提案書','クリエイティブ刷新計画'],
+    qn:['キャンペーン別CPA・ROAS比較表','予算最適化シミュレーション'],
+    sv:['AD事業','DATA事業','AD CREATIVE事業'],
+  },
+  newc:{
+    q:['新規顧客の獲得件数・コスト（CPL/CPA）の直近推移は把握していますか？','リード獲得後〜成約までの転換率を追えていますか？'],
+    methods:[
+      ['CRMまたはスプレッドシートで月次の新規獲得数・CPLを集計','広告媒体管理画面でリード獲得コストを確認'],
+      ['CRMでリード→商談→成約の各ステージ転換率を確認（ない場合はExcelで仮集計）'],
+    ],
+    ca:['認知拡大施策が不足','リード獲得後のナーチャリングが弱い'],
+    ap:['新規獲得ファネル分析','チャネル別獲得効率比較'],
+    ql:['新規獲得戦略書','ナーチャリングシナリオ設計'],
+    qn:['チャネル別獲得コスト比較（CPL・CPA）','ファネル転換率レポート'],
+    sv:['AD事業','CONTENTS事業'],
+  },
+  cv2:{
+    q:['サイト全体またはLP単体のCVRを数値で把握していますか？','どのステップ・ページでユーザーが離脱しているか分かりますか？'],
+    methods:[
+      ['GA4→コンバージョン→目標でCVR（セッション対CV率）を確認','業界ベンチマーク：BtoC EC=1〜3%、BtoB LP=2〜5%と比較'],
+      ['GA4→レポート→離脱率の高いページを確認','Hotjar / Microsoftクラリティでヒートマップ・録画を確認（無料）'],
+    ],
+    ca:['フォームが長すぎる・入力が面倒','CTAの視認性・訴求力不足','信頼性要素（実績・口コミ）が不足'],
+    ap:['ユーザー行動分析（ヒートマップ・ファネル）','CVR改善A/Bテスト設計'],
+    ql:['CVR改善優先順位レポート','A/Bテスト計画書'],
+    qn:['ページ別CVR比較表','離脱率ランキング・改善インパクト試算'],
+    sv:['CREATIVE事業','DATA事業'],
+  },
+  uix:{
+    q:['スマートフォンユーザーの離脱率が特に高いですか？','ユーザーからのUI/UX改善フィードバックを受けたことがありますか？'],
+    methods:[
+      ['GA4→デバイス別でモバイルとPCのCVR・離脱率を比較','Google PageSpeed InsightsでモバイルCWVスコアを確認'],
+      ['カスタマーサポートのログやNPS調査でUI問題を洗い出し'],
+    ],
+    ca:['情報の優先順位・視線誘導が設計されていない','スマートフォン対応が不十分'],
+    ap:['現状サイト評価（ヒューリスティック評価）','ユーザビリティテスト'],
+    ql:['UI/UX改善優先順位レポート','リニューアル要件定義書'],
+    qn:['タスク達成率・エラー率（ユーザーテスト）','ページ速度スコア比較'],
+    sv:['CREATIVE事業'],
+  },
+  lp:{
+    q:['対象LPのCV数・CVRを直近3ヶ月で追えていますか？','競合他社のLPと比較したことがありますか？'],
+    methods:[
+      ['GA4またはLP管理ツールでLP別CVRを確認（目標値と乖離を算出）'],
+      ['競合のLP URLを収集してSimilarWebで流入量を推定','広告主のLPをAdLibraryや広告検索で調査'],
+    ],
+    ca:['訴求軸がターゲットのペインと合っていない','ファーストビューのキャッチコピーが弱い'],
+    ap:['LPヒューリスティック評価','競合LP比較分析'],
+    ql:['LP改善提案書（改善箇所・優先順位）','訴求軸再設計書'],
+    qn:['流入元別CVR比較表','改善前後のCVR予測試算'],
+    sv:['AD CREATIVE事業','DATA事業'],
+  },
+  hd2:{
+    q:['CVの伸びが止まったのはいつ頃ですか？何が変わりましたか？','市場全体の需要飽和なのか、自社施策の限界なのか見極めていますか？'],
+    methods:[
+      ['Googleトレンドでターゲットキーワードの検索ボリューム推移を確認','業界レポート（矢野経済研究所など）で市場規模推移を調査'],
+      ['同期間の競合サイトのSimilarWebトラフィック推移を比較'],
+    ],
+    ca:['ターゲット市場が飽和に近い','新規セグメント・チャネル開拓が未着手'],
+    ap:['市場ポテンシャル分析','新規チャネル・セグメント探索'],
+    ql:['成長戦略レポート','新規施策ロードマップ'],
+    qn:['市場規模・自社シェア推計','新規チャネルCPA試算'],
+    sv:['コンサルティング事業','AD事業'],
+  },
+  cart:{
+    q:['カート離脱が集中しているステップ（商品追加/配送/決済）を把握していますか？','決済方法（クレカ/コンビニ/後払い）の選択肢は十分ですか？'],
+    methods:[
+      ['GA4→ファネルデータ探索でカートフローのステップ別離脱率を確認','ヒートマップツールでカートページのクリック・スクロール分析'],
+      ['自社カートに搭載されている決済手段を競合ECサイトと比較'],
+    ],
+    ca:['配送料・手数料の高さへの不満','アカウント登録強制によるハードル','決済方法の選択肢が少ない'],
+    ap:['カート離脱フロー分析','決済フロー最適化診断'],
+    ql:['カート離脱改善提案書','リターゲティングシナリオ設計'],
+    qn:['ステップ別離脱率レポート','離脱回収率シミュレーション'],
+    sv:['CREATIVE事業','DXコンサルティング事業'],
+  },
+  dta:{
+    q:['GA4や広告データを定期的に確認する担当者がいますか？','KPIをリアルタイムに見られるダッシュボードがありますか？'],
+    methods:[
+      ['GA4にアクセスし、どのレポートが活用されているか確認','Looker Studio（無料）でGA4＋広告データの統合ダッシュボードを仮構築'],
+      ['Googleスプレッドシート＋GA4 APIでKPI自動レポートを試験導入'],
+    ],
+    ca:['GA4/広告データはあるが誰も分析していない','ダッシュボードが未整備で毎回手集計'],
+    ap:['GA4・広告データの統合診断','KPIツリー設計とダッシュボード構築'],
+    ql:['データ活用現状診断レポート','KPIツリー設計書'],
+    qn:['月次KPIダッシュボード（数値）','施策別効果比較表（CVR・CPA・ROI）'],
+    sv:['DATA事業','DXコンサルティング事業'],
+  },
+  msr:{
+    q:['各施策に対してKPI（目標数値）が設定されていますか？','コンバージョンタグが正しく設定・計測されていますか？'],
+    methods:[
+      ['Google Tag AssistantまたはGA4のデバッグビューでCVタグ発火を確認','各広告媒体のコンバージョン設定ページで計測項目を確認'],
+      ['GA4→設定→コンバージョンで登録イベント一覧を確認'],
+    ],
+    ca:['CVタグが未設定で成果が計測できていない','複数施策の貢献度が分からない'],
+    ap:['アトリビューション分析','コンバージョン設計・タグ実装','ROI算出モデル構築'],
+    ql:['アトリビューション設計書','計測環境構築レポート'],
+    qn:['施策別ROI一覧表（%・金額）','チャネル別CPA・CPO比較表'],
+    sv:['DATA事業','コンサルティング事業'],
+  },
+  pri:{
+    q:['各施策のROI（費用対効果）を数値で比較できていますか？','経営目標（売上・利益）から逆算した施策優先順位がありますか？'],
+    methods:[
+      ['施策別にかかったコスト（広告費＋工数換算）と獲得CV数を集計してROIを試算','スプレッドシートに施策×ROI×実現難易度を整理して2×2マトリクス作成'],
+      ['経営目標の売上額を設定→必要CV数→必要セッション数を逆算'],
+    ],
+    ca:['施策のROIデータがなく比較できない','経営目標と施策が連動していない'],
+    ap:['施策優先順位マトリクス（効果×実現性）','ポートフォリオ分析'],
+    ql:['施策優先順位マトリクス（2×2マップ）','推奨施策ロードマップ（3/6/12ヶ月）'],
+    qn:['施策別期待ROI試算（金額・%）','優先度スコアリング表'],
+    sv:['コンサルティング事業','DATA事業'],
+  },
+  cop:{
+    q:['主要競合のWebサイト・SEO状況を定期的に確認していますか？','競合との自社の差別化ポイントが言語化されていますか？'],
+    methods:[
+      ['SimilarWeb（無料版）で競合サイトの推定流入数・チャネル比率を確認','Ahrefsの無料ツール（Website Authority Checker）で競合DRを確認'],
+      ['競合のLP・採用ページ・SNSを閲覧して訴求軸・強みを整理'],
+    ],
+    ca:['競合のWeb・SEO状況を定期的に追えていない','3C分析が未整備でポジショニングが曖昧'],
+    ap:['競合サイト診断（SEO・コンテンツ・UX）','ポジショニングマップ作成'],
+    ql:['競合比較レポート（強み・弱み・差別化点）','ポジショニングマップ'],
+    qn:['競合SEO比較表（順位・流入数・DR）','競合広告シェア推定（%）'],
+    sv:['DATA事業','SEO事業','コンサルティング事業'],
+  },
+  dec:{
+    q:['意思決定に必要なデータを何日以内に取得できていますか？','KPI確認の定例会議体（週次/月次）がありますか？'],
+    methods:[
+      ['現状のレポート作成にかかる工数をヒアリングし、自動化余地を算出','Looker StudioでGA4＋広告データを統合したリアルタイムダッシュボードを試作'],
+      ['現状の会議体・意思決定フローをヒアリングシートで整理'],
+    ],
+    ca:['データが散在しており都度手集計が必要','共通KPIダッシュボードがなく判断軸がバラバラ'],
+    ap:['統合ダッシュボード設計・構築','レポート自動化設計'],
+    ql:['意思決定プロセス改善レポート','KPI管理フレームワーク'],
+    qn:['リアルタイムKPIダッシュボード','意思決定リードタイム削減率（%）'],
+    sv:['DXコンサルティング事業','DATA事業'],
+  },
+  cnw:{
+    q:['直接競合・間接競合をそれぞれ3社以上挙げられますか？','競合との主な差が出ている指標（SEO・CPA・CVR等）は把握していますか？','競合のデジタルマーケティング施策（SEO・広告・SNS）を定期ウォッチしていますか？','自社の競合に対する差別化優位性を言語化できていますか？'],
+    methods:[
+      ['「業界名 + サービス」でGoogle検索→上位10社をリスト化','SimilarWebで各社のトラフィック規模を比較して主要競合を特定'],
+      ['Ahrefsまたは無料ツールで競合ドメインのKW数・推定流入数・DRを比較'],
+      ['Google Alert設定で競合名を監視','SemrushのTopic Research機能で競合コンテンツを定期収集'],
+      ['自社の強み・弱みをSWOT分析でまとめ、競合との差異を言語化'],
+    ],
+    ca:['3C分析が未実施でポジショニング不明確','競合のSEO・広告をウォッチできていない','自社の差別化ポイントが言語化されていない'],
+    ap:['3C分析フレームワーク実施','競合SEO詳細分析','競合デジタル広告分析','ポジショニングマップ設計'],
+    ql:['3C分析レポート（顧客ニーズ×競合×自社）','競合ポジショニングマップ','自社強み・差別化ポイント整理書'],
+    qn:['競合SEO比較表（順位・推定流入数・DR/DA）','競合広告シェア推定（媒体別・%）','SNSエンゲージメント比較（ER%）'],
+    sv:['DATA事業','SEO事業','コンサルティング事業'],
+  },
+  mkt:{
+    q:['自社のターゲット市場規模（円）を数値で把握していますか？','顧客ペルソナ（年齢・職業・課題・行動パターン）が明文化されていますか？','市場トレンドや検索ニーズの変化を定期的にモニタリングしていますか？','未開拓の顧客セグメント・市場領域を検討したことがありますか？'],
+    methods:[
+      ['矢野経済研究所・富士キメラ総研などの業界レポートで市場規模を調査','Googleキーワードプランナーで主要KWの検索ボリュームから市場需要を推定'],
+      ['既存顧客へのアンケートまたは1on1インタビューを実施','SurveyMonkey / Googleフォームで定量調査を設計'],
+      ['Googleトレンドで過去5年の検索トレンドを確認','SNS（X/Instagram）でターゲットのリアルな投稿・悩みを収集'],
+      ['現在の顧客属性と異なるセグメント（年齢層・地域・職種）への拡張可能性を検討'],
+    ],
+    ca:['ターゲット顧客の検索行動・ニーズが未定義','市場規模が感覚的で数値根拠がない','ペルソナが古い・実態と乖離'],
+    ap:['検索ニーズ・ボリューム分析','ペルソナ設計（行動・ニーズ・課題の整理）','市場規模・成長率推計'],
+    ql:['市場調査レポート（市場概要・トレンド・機会領域）','顧客ペルソナシート（行動・ニーズ・ペイン定義）'],
+    qn:['市場規模・成長率試算（円・%・CAGR）','ターゲットKW検索ボリューム一覧（月間）'],
+    sv:['DATA事業','SEO事業','CONTENTS事業'],
+  },
+  kpi:{
+    q:['事業目標から逆算してマーケKPIが設定されていますか？','業界の平均CVR・CPA等のベンチマーク数値を把握していますか？','各施策担当者がKPIを認識・合意していますか？','KPIを計測するためのツール・タグが整備されていますか？'],
+    methods:[
+      ['売上目標→必要CV数→CVR→必要セッション数を逆算する計算シートを作成','経営目標をGoogleスプレッドシートで可視化し、マーケKPIとの連動を確認'],
+      ['業界レポートや競合企業の公開情報からベンチマークCVR・CPAを調査','Google検索で「業界名 CVR 平均 ベンチマーク」で情報収集'],
+      ['チームでKPI定義書（指標名・計算式・担当者・確認頻度）を作成・共有'],
+      ['Google Tag AssistantでGA4タグの計測状況を確認','GA4→設定→イベントで全計測イベントを確認'],
+    ],
+    ca:['経営目標が曖昧でKPIに落とし込めない','業界ベンチマーク（CVR・CPA等）を知らない','担当者ごとに追う指標がバラバラ','計測ツール・タグ設定ができていない'],
+    ap:['経営目標→KPIツリー設計','業界ベンチマーク調査','現状KPI診断','計測環境構築（GA4・CVタグ）'],
+    ql:['KPIツリー設計書（経営目標→施策KPIの連動図）','KPI定義書（定義・計算方法・担当者）'],
+    qn:['業界ベンチマーク比較表（CVR・CPA・CTR）','KPI目標値設定シート（現状値・目標値・ギャップ%）'],
+    sv:['DATA事業','コンサルティング事業','DXコンサルティング事業'],
+  },
+  roi:{
+    q:['施策別にかかっているコスト（広告費・人件費・ツール費）を把握していますか？','コンバージョン・売上が各施策に紐付いて計測されていますか？','アトリビューション（複数施策の貢献度配分）を設計していますか？','顧客生涯価値（LTV）を計算したことがありますか？'],
+    methods:[
+      ['各施策の費用を広告費・外注費・担当者工数（時間×時給）で集計','スプレッドシートに「施策名・月間コスト・月間CV数・CPA」を整理'],
+      ['GA4でコンバージョンに紐付くトラフィックソースを確認','広告媒体のコンバージョン数と実際の問い合わせ数を照合'],
+      ['GA4→広告→モデル比較でラストクリック vs データドリブンを比較'],
+      ['「平均顧客単価 × 購買頻度（年） × 継続期間（年）」でLTVを試算'],
+    ],
+    ca:['コスト管理と売上管理が別々でROIを計算できない','アトリビューション設計がなくどの施策が効いたか不明','LTVが未定義で短期ROIしか見ていない'],
+    ap:['アトリビューション分析','ROI算出モデル構築','LTV分析'],
+    ql:['ROI計測設計書（計測項目・計算式・ツール）','アトリビューション設計レポート'],
+    qn:['施策別ROI一覧表（投資額・売上貢献・ROI%）','チャネル別CPA・CPO比較表','LTV試算シート'],
+    sv:['DATA事業','コンサルティング事業','AD事業'],
+  },
+  bdg:{
+    q:['各施策への予算配分の根拠（ROI実績・目標）はありますか？','経営目標から必要な投資予算を逆算したことがありますか？','施策間の優先順位と予算ウエートが決まっていますか？','昨年の予算配分と実績ROIを検証しましたか？'],
+    methods:[
+      ['各施策の直近3ヶ月のROI・CPA実績を集計し、配分妥当性を確認'],
+      ['売上目標→必要CV数→CPA目標×CV数=必要予算を逆算','業界ベンチマークのROAS・CPA目標値と自社を比較'],
+      ['施策を「成長・維持・撤退」で分類し、各カテゴリへの配分比率を設定'],
+      ['昨年度の施策別支出vs成果（CV数・売上）を一覧化し、費対効果を検証'],
+    ],
+    ca:['施策ごとのROIデータがなく配分の根拠がない','感覚・前例踏襲で予算を配分している','施策の優先順位が未定義で均等配分になっている'],
+    ap:['施策別効果測定','予算配分最適化シミュレーション','経営目標逆算型予算設計'],
+    ql:['施策優先順位マトリクス（2×2：効果×実現性）','予算配分方針レポート'],
+    qn:['予算配分最適化案（施策別金額・%・ROI見込み）','売上目標逆算予算シート'],
+    sv:['コンサルティング事業','DATA事業','AD事業'],
+  },
+  rsc:{
+    q:['マーケティング業務の担当人数と一人あたりの担当タスク数を把握していますか？','外部委託と内製のバランスに課題を感じていますか？'],
+    methods:[
+      ['業務棚卸しシートを作成し、タスク×担当者×週次工数（h）をヒアリング','業務分類（企画・制作・分析・運用）別に工数比率を算出'],
+      ['外部委託費用一覧を整理し、内製化した場合のコスト差を試算'],
+    ],
+    ca:['社内マーケ人材が少なく担当者が多タスク','スキル不足で実施できない施策がある'],
+    ap:['業務プロセス分析','工数分析','外部委託可能領域の特定'],
+    ql:['業務効率化施策提案書','外部委託計画'],
+    qn:['工数削減量試算（h/月）','コスト削減見込み（円/年）'],
+    sv:['インハウス支援','コンサルティング事業'],
+  },
+  cst:{
+    q:['削減したいコスト項目（広告費・外注費・ツール費）が特定できていますか？','業務の自動化・効率化で削減できる工数の規模感は把握していますか？'],
+    methods:[
+      ['月次のマーケコストを項目別（広告費・外注費・ツール費・人件費）に分解','各コスト項目の削減余地（%）を仮設定してインパクトを試算'],
+      ['Zapier / Make（無料プラン）で繰り返し作業の自動化を試験導入'],
+    ],
+    ca:['代理店への過度な依存でコスト高止まり','ツール費用が最適化されていない'],
+    ap:['コスト構造診断','業務自動化可能領域の特定','ツール選定・最適化'],
+    ql:['コスト削減ロードマップ','業務自動化設計書'],
+    qn:['現状コスト vs 削減後コスト試算（円）'],
+    sv:['インハウス支援','DXコンサルティング事業'],
+  },
+  inh:{
+    q:['現在外部委託しているマーケ業務の一覧を把握していますか？','インハウス化する際の担当者候補・育成方法のイメージはありますか？'],
+    methods:[
+      ['外部委託契約の一覧を整理し、業務内容・月額費用・期間をリスト化'],
+      ['インハウス化した企業の事例（Webで検索：「インハウス化 成功事例 マーケティング」）を収集'],
+    ],
+    ca:['ノウハウが社内に蓄積されていない','担当者教育の仕組みがない'],
+    ap:['スキルギャップ分析','教育計画立案','移行ロードマップ設計'],
+    ql:['インハウス化ロードマップ','教育プログラム設計書'],
+    qn:['段階的移行計画（フェーズ別コスト比較）'],
+    sv:['インハウス支援'],
+  },
+  sil:{
+    q:['特定の担当者しか対応できない業務・ツール操作が何件ありますか？','業務マニュアルや引き継ぎドキュメントは整備されていますか？'],
+    methods:[
+      ['業務一覧を作成し、「担当者が1名しかいない業務」に印を付けてリスク度を評価'],
+      ['Notion / Confluence（無料プラン）で業務マニュアルのテンプレートを作成'],
+    ],
+    ca:['特定の担当者しか操作・判断できない業務がある','マニュアルが存在しないまま運用されている'],
+    ap:['業務フロー可視化','属人化リスク診断','マニュアル化計画'],
+    ql:['業務マニュアル','引き継ぎ資料テンプレート'],
+    qn:['属人化リスクスコア（業務別）'],
+    sv:['インハウス支援','DXコンサルティング事業'],
+  },
+  tol:{
+    q:['使いこなせていないツールの名前と、どの機能が使えていないかを特定できていますか？','ツール導入時のトレーニング・オンボーディングは実施されましたか？'],
+    methods:[
+      ['各ツールの実際の使用機能を洗い出し、全機能に対する活用率（%）を試算','ツールベンダーの無料サポート・ウェビナーを確認'],
+      ['YouTubeや公式ドキュメントで各機能のチュートリアルを検索'],
+    ],
+    ca:['導入後のトレーニング・サポートが不足','ツールと業務フローが合っていない'],
+    ap:['ツール活用度診断','教育プログラム設計'],
+    ql:['ツール活用改善計画','操作マニュアル整備'],
+    qn:['ツール活用率スコア（機能別・%）'],
+    sv:['DXコンサルティング事業','インハウス支援'],
+  },
+  awn:{
+    q:['ブランド認知度（自発想起率・助成想起率）を数値で測定したことがありますか？','どの顧客層への認知が最も不足していると感じていますか？'],
+    methods:[
+      ['Googleフォームで既存顧客20名に「弊社をどこで知りましたか？」をアンケート','Google検索で「ブランド名」の検索ボリュームをキーワードプランナーで確認'],
+      ['SNS（X/Instagram）で自社名・ブランド名を検索し、ユーザーの認知度・印象を調査'],
+    ],
+    ca:['PR・広報施策が不足','デジタル上での露出が少ない'],
+    ap:['認知度調査','競合ポジショニング分析','ソーシャルリスニング'],
+    ql:['認知向上施策提案書','PRコンテンツ戦略'],
+    qn:['SNSエンゲージメント比較','メディア露出量推計'],
+    sv:['SNS/PR事業','CONTENTS事業'],
+  },
+  cnt:{
+    q:['コンテンツが追いつかない主な原因（人材・時間・ネタ・承認）は特定できていますか？','月間のコンテンツ制作本数の目標と実績はどのくらいですか？'],
+    methods:[
+      ['コンテンツ制作のフロー（企画→制作→確認→公開）の各ステップにかかる工数をヒアリング','ボトルネックのステップを特定し、外注・自動化の可能性を検討'],
+      ['Googleキーワードプランナーでネタ切れ防止のKW候補を抽出','AIライティングツール（Claude/ChatGPT等）で記事の下書きを試作'],
+    ],
+    ca:['制作リソース（人員・予算）が不足','ネタ切れ・企画力不足'],
+    ap:['コンテンツニーズ分析','エディトリアルカレンダー設計'],
+    ql:['コンテンツ企画書（3ヶ月分）','制作フロー改善提案'],
+    qn:['コンテンツ別効果測定レポート'],
+    sv:['CONTENTS事業','SEO事業'],
+  },
+  omd:{
+    q:['オウンドメディアの目的（SEO流入/ブランディング/リード獲得）と優先度は明確ですか？','競合他社がオウンドメディアで成功している事例を参考にしていますか？'],
+    methods:[
+      ['競合サイトをAhrefsで分析し、ブログ・コラムページへの月間流入数と上位KWを確認'],
+      ['「業界名 オウンドメディア 事例」でGoogle検索し、成功事例のコンテンツ戦略を収集'],
+    ],
+    ca:['目的・KPIが未定義のまま検討している','運用体制・予算の見通しが立っていない'],
+    ap:['競合オウンドメディア分析','KPI設計','運用体制・コスト設計'],
+    ql:['オウンドメディア立ち上げ計画書','編集ポリシー・ガイドライン'],
+    qn:['集客効果予測（6/12ヶ月）','コスト対効果試算（ROI）'],
+    sv:['CONTENTS事業','SEO事業'],
+  },
+  sns:{
+    q:['エンゲージメントが低い主因（投稿内容・頻度・時間帯・フォロワー質）はどれですか？','競合アカウントのエンゲージメント率（ER%）と比較したことがありますか？'],
+    methods:[
+      ['SNS管理ツール（Hootsuite無料版等）でインプレッション・ER・リーチを投稿別に分析','投稿タイプ（画像/動画/テキスト）別のエンゲージメント差を確認'],
+      ['競合の上位エンゲージメント投稿をフォローし、コンテンツパターンを分析'],
+    ],
+    ca:['投稿の方向性がターゲットのニーズと合っていない','クリエイティブの質・多様性が不足'],
+    ap:['SNSアカウント診断','競合SNS分析','コンテンツ戦略立案'],
+    ql:['SNS運用改善提案書','コンテンツカレンダー'],
+    qn:['投稿別エンゲージメント分析レポート','競合比較（フォロワー数・ER%）'],
+    sv:['SNS/PR事業','CONTENTS事業'],
+  },
+  cre:{
+    q:['クリエイティブの品質が低いと判断した具体的な根拠（CTR・CVR・社内評価）はありますか？','A/Bテストでクリエイティブの効果を検証したことがありますか？'],
+    methods:[
+      ['広告管理画面でクリエイティブ別CTR・CVR・CPA比較レポートを作成','業界平均CTR（バナー: 0.1〜0.3%）と自社を比較'],
+      ['Googleオプティマイズ（終了のため代替: VWO/Adobe Target）でA/Bテストを設計','Canva Proを使った低コストでのクリエイティブバリエーション制作を試験'],
+    ],
+    ca:['デザイン・コピーライティングのスキル不足','クリエイティブの更新頻度が低い'],
+    ap:['クリエイティブ評価・診断','A/Bテスト設計'],
+    ql:['クリエイティブ改善提案書','訴求軸定義書'],
+    qn:['A/Bテスト結果（CTR・CVR比較）'],
+    sv:['AD事業','CREATIVE事業'],
+  },
+};
+
+// Service master for recommendations page
+// ─ DI（デジタルアイデンティティ）実サービスマスタ ─
+// CONFIG から参照（カスタマイズは CONFIG を編集してください）
+const SVC_MASTER = CONFIG.services;
+
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+let S = {
+  step: 0,
+  page: 'summary',   // 完了後のページ: summary / report / proposal / services
+  f: { cu:'', ind:'', pi:'', hd:'', nd:'', rt:'', rn:'' },
+  cats: [],
+  ch: [],
+  otherText: {},     // catId -> free text
+  openDrill: {},     // challengeId -> bool
+  drillAns: {},      // challengeId -> { q0:{has:null,text:''}, q1:... }
+  errors: {},
+  alert: '',
+  done: false,
+  aiText: '',
+  aiLoading: false,
+};
+
+// helpers
+const E = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const allCh = () => CATS.flatMap(c => c.ch);
+const findCh = id => allCh().find(c => c.id === id);
+const findCat = id => CATS.find(c => c.id === id);
+const pct = () => Math.round(S.step / (STEPS.length - 1) * 100);
+
+// ═══════════════════════════════════════════
+//  RENDER ENGINE
+// ═══════════════════════════════════════════
+function render() {
+  const p = pct();
+  document.getElementById('hdr-sub').textContent = S.done ? (S.page === 'summary' ? '診断完了' : S.page === 'report' ? '診断レポート' : S.page === 'proposal' ? '提案書アウトライン' : '推奨サービス') : STEPS[S.step];
+  document.getElementById('hdr-num').textContent = S.done ? '完了' : `${S.step+1}/${STEPS.length}`;
+  const b = document.getElementById('hdr-pct');
+  b.textContent = S.done ? '✓ 完了' : `${p}%`;
+  b.className = 'badge ' + (S.done ? 'bg' : 'bw');
+
+  let h = '';
+
+  // ─ Progress ─
+  if (!S.done) {
+    h += `<div class="prog">
+      <div class="prog-meta">
+        <span class="prog-lbl">ステップ ${S.step+1} / ${STEPS.length}</span>
+        <span class="prog-pct">${p}%</span>
+      </div>
+      <div class="steps">`;
+    STEPS.forEach((nm, i) => {
+      const dc = i < S.step ? 'dd' : i === S.step ? 'da' : 'di';
+      h += `<div class="dot ${dc}">${i < S.step ? '✓' : i+1}</div>
+        <span class="slbl${i===S.step?' on':''}">${nm}</span>`;
+      if (i < STEPS.length-1) h += `<div class="sline${i<S.step?' done':''}"></div>`;
+    });
+    h += `</div>
+      <div class="pbar"><div class="pbfill" style="width:${p}%"></div></div>
+    </div>`;
+  }
+
+  // ─ Alert ─
+  if (S.alert) h += `<div class="al al-err"><span class="al-ico">⚠</span><span>${S.alert}</span></div>`;
+
+  // ─ Content ─
+  if (!S.done) {
+    if (S.step === 0) h += renderS0();
+    else if (S.step === 1) h += renderS1();
+    else if (S.step === 2) h += renderS2();
+    else if (S.step === 3) h += renderS3();
+    else h += renderS4();
+  } else {
+    h += renderDone();
+  }
+
+  // ─ Button row ─
+  h += `<div class="btn-row">`;
+  if (S.done) {
+    h += `<button class="btn btn-s" onclick="restart()">＋ 新規診断を開始</button><div></div>`;
+  } else {
+    if (S.step > 0) h += `<button class="btn btn-s" onclick="goBack()">← 戻る</button>`;
+    else h += `<div></div>`;
+    if (S.step < STEPS.length - 1) h += `<button class="btn btn-p" onclick="goNext()">次へ →</button>`;
+    else h += `<button class="btn btn-p" onclick="finish()">✓ 診断を完了する</button>`;
+  }
+  h += `</div>`;
+
+  document.getElementById('root').innerHTML = h;
+}
+
+// ─────────────────────────────────────────
+//  STEP 0: 基本情報
+// ─────────────────────────────────────────
+function renderS0() {
+  const f = S.f, e = S.errors;
+  // Step 0 は一度HTMLを生成したら再描画しない。
+  // 種別ボタン・補足欄の表示制御はselectRT()がDOMを直接操作する。
+  return `
+  <div class="card">
+    <div class="card-hdr"><span class="card-ico">🏢</span><span class="card-ttl">顧客基本情報</span></div>
+    <div class="card-body">
+      <div class="g2">
+        <div class="frow">
+          <div class="flbl">顧客名 <span class="req">*</span></div>
+          <input type="text" id="f-cu" value="${E(f.cu)}" placeholder="例：株式会社〇〇"
+            class="${e.cu?'err':''}" autocomplete="organization">
+          <div id="err-cu" class="err-msg" style="${e.cu?'':'display:none'}">⚠ ${e.cu||''}</div>
+        </div>
+        <div class="frow">
+          <div class="flbl">業界・業種 <span class="req">*</span></div>
+          <select id="f-ind" class="${e.ind?'err':''}">
+            <option value="">選択してください</option>
+            ${INDUSTRIES.map(v => `<option value="${v}"${f.ind===v?' selected':''}>${v}</option>`).join('')}
+          </select>
+          <div id="err-ind" class="err-msg" style="${e.ind?'':'display:none'}">⚠ ${e.ind||''}</div>
+        </div>
+      </div>
+      <div class="frow" style="max-width:380px">
+        <div class="flbl">担当者名 <span class="opt">任意</span></div>
+        <input type="text" id="f-pi" value="${E(f.pi)}" placeholder="例：田中 太郎" autocomplete="name">
+        <div class="hint-txt">入力しなくても次へ進めます</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr"><span class="card-ico">📅</span><span class="card-ttl">日程・回答内容</span></div>
+    <div class="card-body">
+      <div class="g2" style="margin-bottom:18px">
+        <div class="frow" style="margin-bottom:0">
+          <div class="flbl">ヒアリング日 <span class="req">*</span></div>
+          <input type="date" id="f-hd" value="${E(f.hd)}" class="${e.hd?'err':''}">
+          <div id="err-hd" class="err-msg" style="${e.hd?'':'display:none'}">⚠ ${e.hd||''}</div>
+          <div id="date-warn" class="err-msg" style="color:#b45309;display:none">⚠ ヒアリング日より後の日付を選択してください</div>
+        </div>
+        <div class="frow" style="margin-bottom:0">
+          <div class="flbl">次回回答日 <span class="req">*</span></div>
+          <input type="date" id="f-nd" value="${E(f.nd)}" class="${e.nd?'err':''}">
+          <div id="err-nd" class="err-msg" style="${e.nd?'':'display:none'}">⚠ ${e.nd||''}</div>
+        </div>
+      </div>
+
+      <div class="frow" style="margin-bottom:${f.rt?'16px':'0'}">
+        <div class="flbl">回答内容の種別 <span class="req">*</span></div>
+        <div class="hint-txt" style="margin-bottom:10px">次回回答日に提出するドキュメントの種類を選択</div>
+        <div class="g5" id="rt-grid">
+          ${RT.map(t => `<button class="reply-card${f.rt===t.id?' sel':''}" data-rt="${t.id}" onclick="selectRT('${t.id}')">
+            <span class="reply-ico">${t.i}</span>
+            <span class="reply-nm${f.rt===t.id?' s':''}">${t.n}</span>
+            <span class="reply-ds">${t.d}</span>
+          </button>`).join('')}
+        </div>
+        <div id="err-rt" class="err-msg" style="${e.rt?'':'display:none'};margin-top:6px">⚠ ${e.rt||''}</div>
+      </div>
+
+      <div id="supp-area" style="${f.rt?'':'display:none'};margin-top:${f.rt?'0':'0'}">
+        <div class="frow" style="margin-bottom:0">
+          <div class="flbl" id="supp-label">${f.rt ? (()=>{const t=RT.find(t=>t.id===f.rt);return t?`${t.i} ${t.n}の補足`:'補足';})() : '補足'} <span class="opt">任意</span></div>
+          <textarea id="f-rn" placeholder="例：〇〇の件について3案提示、予算感も含めるなど（スキップ可）">${E(f.rn)}</textarea>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─────────────────────────────────────────
+//  STEP 1: カテゴリ
+// ─────────────────────────────────────────
+function renderS1() {
+  return `<div class="card">
+    <div class="card-hdr">
+      <span class="card-ico">🗂</span>
+      <span class="card-ttl">課題カテゴリ</span>
+      <span class="card-meta">該当するカテゴリをすべて選択 <span class="req">*</span></span>
+    </div>
+    <div class="card-body">
+      <div class="cat-grid">
+        ${CATS.map(c => {
+          const sel = S.cats.includes(c.id);
+          return `<button class="cat-card${sel?' sel':''}" onclick="toggleCat('${c.id}')">
+            <span class="cat-ico">${c.i}</span>
+            <span class="cat-nm${sel?' s':''}">${c.n}</span>
+            ${sel ? `<span class="cat-ck">✓ 選択済み</span>` : ''}
+          </button>`;
+        }).join('')}
+      </div>
+      ${S.cats.length ? `<div class="al al-info" style="margin-top:12px">
+        <span class="al-ico">ℹ</span>
+        <span style="font-size:11px">選択中：${S.cats.map(id => findCat(id)?.n).join('、')}</span>
+      </div>` : ''}
+    </div>
+  </div>`;
+}
+
+// ─────────────────────────────────────────
+//  STEP 2: 課題の詳細（+ その他自由記述）
+// ─────────────────────────────────────────
+function renderS2() {
+  if (!S.cats.length) return `<div class="card"><div class="card-body" style="text-align:center;padding:30px;color:#9ca3af;font-size:12px">カテゴリが選択されていません。前のステップに戻ってください。</div></div>`;
+  return S.cats.map(cid => {
+    const cat = findCat(cid);
+    const selCount = cat.ch.filter(c => S.ch.includes(c.id)).length;
+    const otherVal = S.otherText[cid] || '';
+    return `<div class="card">
+      <div class="card-hdr">
+        <span class="card-ico">${cat.i}</span>
+        <span class="card-ttl">${cat.n}</span>
+        <span class="card-meta">${selCount ? `${selCount}件選択中` : '該当するものをすべてチェック'}</span>
+      </div>
+      <div class="card-body">
+        <div class="chl">
+          ${cat.ch.map(c => {
+            const sel = S.ch.includes(c.id);
+            return `<div class="chi${sel?' sel':''}" onclick="toggleCh('${c.id}')">
+              <div class="cbx">${sel ? '✓' : ''}</div>
+              <span>${c.l}${c.isNew ? `<span class="nbadge">NEW</span>` : ''}</span>
+            </div>`;
+          }).join('')}
+        </div>
+
+        <div class="other-area">
+          <div class="other-label">
+            <span>✏️</span>
+            <span>その他・自由記述</span>
+            <span class="opt">任意</span>
+          </div>
+          <textarea
+            id="other-${cid}"
+            placeholder="上記に当てはまらない課題・背景・状況をご記入ください（例：競合A社が最近値下げを始めた、社内の意思決定が遅い、など）"
+            oninput="setOther('${cid}',this.value)"
+            style="font-size:13px;min-height:68px"
+          >${E(otherVal)}</textarea>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────
+//  STEP 3: 深掘り診断（回答あり/なし分岐）
+// ─────────────────────────────────────────
+function renderS3() {
+  if (!S.ch.length) return `<div class="card"><div class="card-body" style="text-align:center;padding:30px;color:#9ca3af;font-size:12px">課題が選択されていません。前のステップに戻ってください。</div></div>`;
+
+  const drillChs = S.ch.filter(id => DR[id]);
+  const noDrill = S.ch.filter(id => !DR[id]);
+  const answered = drillChs.filter(id => {
+    const d = DR[id], a = S.drillAns[id] || {};
+    return d.q.every((_, qi) => a[qi] && a[qi].has !== null);
+  }).length;
+
+  let h = `<div class="al al-info">
+    <span class="al-ico">ℹ</span>
+    <span style="font-size:12px">
+      各設問に <strong>「回答あり」</strong>（顧客から情報を得られた場合）か
+      <strong>「未確認」</strong>（情報がない場合）を選択してください。
+      未確認の場合は<strong>情報収集の手法</strong>を表示します。
+      ${drillChs.length ? `（${answered}/${drillChs.length}件 回答済）` : ''}
+    </span>
+  </div>`;
+
+  drillChs.forEach(id => {
+    const c = findCh(id), d = DR[id], open = S.openDrill[id];
+    const ans = S.drillAns[id] || {};
+    const answeredQs = d.q.filter((_, qi) => ans[qi] && ans[qi].has !== null).length;
+
+    h += `<div class="dc">
+      <div class="dh" onclick="toggleDrill('${id}')">
+        <div class="dht"><span>📊</span>${c.l}
+          ${answeredQs > 0 ? `<span class="badge bb" style="font-size:10px">${answeredQs}/${d.q.length} 回答済</span>` : ''}
+        </div>
+        <div class="dtg">${open ? '▲ 閉じる' : '▼ 開く'}</div>
+      </div>`;
+
+    if (open) {
+      h += `<div class="db">`;
+      // Questions with has/hasn't toggle
+      h += `<div class="dsec">
+        <div class="dsl">深掘り設問</div>`;
+      d.q.forEach((q, qi) => {
+        const a = ans[qi] || { has: null, text: '' };
+        const methods = (d.methods && d.methods[qi]) ? d.methods[qi] : [];
+        h += `<div class="dq-wrap">
+          <div class="dq-text"><span class="qmark">Q${qi+1}</span>${q}</div>
+          <div class="ans-toggle">
+            <button class="ans-btn${a.has===true?' yes':''}" onclick="setAns('${id}',${qi},true)">
+              ✓ 回答あり（情報を得られた）
+            </button>
+            <button class="ans-btn${a.has===false?' no':''}" onclick="setAns('${id}',${qi},false)">
+              未確認（情報がない）
+            </button>
+          </div>`;
+
+        if (a.has === true) {
+          h += `<div class="ans-field">
+            <textarea
+              placeholder="ヒアリングで得られた回答・メモを記入してください"
+              oninput="setAnsTextOnly('${id}',${qi},this.value)"
+            >${E(a.text)}</textarea>
+          </div>`;
+        } else if (a.has === false && methods.length > 0) {
+          h += `<div class="method-box">
+            <div class="method-title">💡 情報収集の手法</div>
+            <ul class="method-items">
+              ${methods.map(m => `<li class="method-item">${m}</li>`).join('')}
+            </ul>
+          </div>`;
+        } else if (a.has === false && !methods.length) {
+          h += `<div class="method-box">
+            <div class="method-title">💡 情報収集の手法</div>
+            <ul class="method-items">
+              <li class="method-item">次回のヒアリング商談で確認事項として設定してください</li>
+            </ul>
+          </div>`;
+        }
+
+        h += `</div>`;
+      });
+      h += `</div>`;
+
+      // Causes
+      h += `<div class="divider"></div>
+      <div class="dsec">
+        <div class="dsl">想定される根本原因</div>
+        ${d.ca.map(c => `<div class="cause-item">■ ${c}</div>`).join('')}
+      </div>
+      <div class="dsec">
+        <div class="dsl">DIの分析アプローチ</div>
+        ${d.ap.map(a => `<div class="ap-item">${a}</div>`).join('')}
+      </div>
+      <div class="og">
+        <div class="oc oq">
+          <div class="ol">定性アウトプット</div>
+          ${d.ql.map(o => `<div class="oi">${o}</div>`).join('')}
+        </div>
+        <div class="oc on2">
+          <div class="ol">定量アウトプット</div>
+          ${d.qn.map(o => `<div class="oi">${o}</div>`).join('')}
+        </div>
+      </div>
+      <div class="sv-row">
+        <span class="sv-lbl">推奨サービス:</span>
+        ${d.sv.map(s => `<span class="sv-tag">${s}</span>`).join('')}
+      </div>`;
+
+      h += `</div>`;
+    }
+    h += `</div>`;
+  });
+
+  if (noDrill.length) {
+    h += `<div class="card">
+      <div class="card-hdr"><span class="card-ico">📋</span><span class="card-ttl">その他の選択課題</span></div>
+      <div class="card-body" style="padding:14px 18px">
+        <p style="font-size:11px;color:#6b7280;margin-bottom:10px">次回ヒアリングで詳細を確認してください。</p>
+        ${noDrill.map(id => `<div style="font-size:13px;color:#374151;padding:7px 0;border-bottom:1px solid #f3f4f6">→ ${findCh(id)?.l}</div>`).join('')}
+      </div>
+    </div>`;
+  }
+  return h;
+}
+
+// ─────────────────────────────────────────
+//  STEP 4: 確認
+// ─────────────────────────────────────────
+function renderS4() {
+  const f = S.f, rt = RT.find(t => t.id === f.rt);
+  const cats = S.cats.map(id => findCat(id)?.n).join('、');
+  const chs = S.ch.map(id => findCh(id)?.l).join('、');
+  const others = Object.entries(S.otherText).filter(([,v]) => v.trim()).map(([k,v]) => `${findCat(k)?.n}：${v}`).join(' / ');
+  return `<div class="card">
+    <div class="card-hdr">
+      <span class="card-ico">✅</span>
+      <span class="card-ttl">診断内容の確認</span>
+      <span class="card-meta">修正は「戻る」で行えます</span>
+    </div>
+    <div class="card-body">
+      <table class="stbl">
+        <tr><td class="sk">顧客名</td><td class="sv2"><strong>${E(f.cu)}</strong></td></tr>
+        <tr><td class="sk">業界・業種</td><td class="sv2">${E(f.ind)}</td></tr>
+        ${f.pi ? `<tr><td class="sk">担当者名</td><td class="sv2">${E(f.pi)}</td></tr>` : ''}
+        <tr><td class="sk">ヒアリング日</td><td class="sv2">${E(f.hd)}</td></tr>
+        <tr><td class="sk">次回回答日</td><td class="sv2"><strong style="color:#059669">${E(f.nd)}</strong></td></tr>
+        <tr><td class="sk">回答内容</td><td class="sv2">${rt ? `${rt.i} ${rt.n}` : ''}${f.rn ? ` — ${E(f.rn)}` : ''}</td></tr>
+        <tr><td class="sk">課題カテゴリ</td><td class="sv2">${E(cats) || 'なし'}</td></tr>
+        <tr><td class="sk">選択課題</td><td class="sv2">${E(chs) || 'なし'}</td></tr>
+        ${others ? `<tr><td class="sk">その他記述</td><td class="sv2" style="font-size:12px;color:#6b7280">${E(others)}</td></tr>` : ''}
+      </table>
+    </div>
+  </div>`;
+}
+
+// ─────────────────────────────────────────
+//  完了後：タブ付き次ページ
+// ─────────────────────────────────────────
+function renderDone() {
+  const tabs = [
+    {id:'summary',  label:'📊 診断サマリー'},
+    {id:'report',   label:'📄 詳細レポート'},
+    {id:'proposal', label:'📋 提案書アウトライン'},
+    {id:'services', label:'🛠 推奨サービス'},
+  ];
+
+  let h = `<div class="card">
+    <div class="next-tab">
+      ${tabs.map(t => `<button class="ntab${S.page===t.id?' on':''}" onclick="setPage('${t.id}')">${t.label}</button>`).join('')}
+    </div>`;
+
+  if (S.page === 'summary') h += renderPageSummary();
+  else if (S.page === 'report') h += renderPageReport();
+  else if (S.page === 'proposal') h += renderPageProposal();
+  else h += renderPageServices();
+
+  h += `</div>`;
+  return h;
+}
+
+// ── Summary page ──
+function renderPageSummary() {
+  const f = S.f, rt = RT.find(t => t.id === f.rt);
+  const drillN = S.ch.filter(id => DR[id]).length;
+  const ansN = S.ch.filter(id => {
+    const d = DR[id]; if (!d) return false;
+    const a = S.drillAns[id] || {};
+    return d.q.some((_, qi) => a[qi] && a[qi].has === true);
+  }).length;
+  return `<div class="card-body">
+    <div style="text-align:center;padding:24px 0 16px">
+      <div style="width:56px;height:56px;border-radius:50%;background:#d1fae5;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:22px;font-weight:700;color:#059669">✓</div>
+      <div style="font-size:20px;font-weight:700;color:#111827;margin-bottom:4px">診断が完了しました</div>
+      <div style="font-size:13px;color:#6b7280">${f.cu}（${f.ind}）${f.pi ? ' / ' + f.pi : ''}</div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-c"><div class="stat-n">${S.cats.length}</div><div class="stat-l">課題カテゴリ数</div></div>
+      <div class="stat-c"><div class="stat-n">${S.ch.length}</div><div class="stat-l">選択課題数</div></div>
+      <div class="stat-c"><div class="stat-n">${drillN}</div><div class="stat-l">深掘り診断数</div></div>
+      <div class="stat-c"><div class="stat-n">${ansN}</div><div class="stat-l">回答あり課題数</div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="rpt-sec">次のアクション</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:9px;border:1px solid #e5e7eb;cursor:pointer;background:#f9fafb" onclick="setPage('proposal')">
+        <span style="font-size:22px">📋</span>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#111827">提案書アウトラインを見る</div>
+          <div style="font-size:11px;color:#6b7280">診断結果をもとに提案書の構成案を生成します</div>
+        </div>
+        <span style="margin-left:auto;color:#9ca3af;font-size:16px">→</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:9px;border:1px solid #e5e7eb;cursor:pointer;background:#f9fafb" onclick="setPage('services')">
+        <span style="font-size:22px">🛠</span>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#111827">推奨サービスを確認する</div>
+          <div style="font-size:11px;color:#6b7280">選択課題に対応するDIサービスと優先度を整理します</div>
+        </div>
+        <span style="margin-left:auto;color:#9ca3af;font-size:16px">→</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:9px;border:1px solid #e5e7eb;cursor:pointer;background:#f9fafb" onclick="setPage('report')">
+        <span style="font-size:22px">📄</span>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#111827">詳細レポートを見る</div>
+          <div style="font-size:11px;color:#6b7280">課題別の詳細情報・ヒアリング回答を確認します</div>
+        </div>
+        <span style="margin-left:auto;color:#9ca3af;font-size:16px">→</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:9px;border:2px solid ${CONFIG.color.primary};cursor:pointer;background:${CONFIG.color.primary_l}" onclick="printReport()">
+        <span style="font-size:22px">🖨</span>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#111827">印刷 / PDF で保存する</div>
+          <div style="font-size:11px;color:#6b7280">ブラウザの印刷→「PDFに保存」でPDFを作成できます</div>
+        </div>
+        <span style="margin-left:auto;color:#9ca3af;font-size:16px">→</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div style="font-size:12px;color:#6b7280">
+      次回回答日：<strong style="color:#059669">${f.nd}</strong>
+      （${rt ? rt.i + ' ' + rt.n : ''}）
+      ${f.rn ? `<br><span style="color:#9ca3af">補足：${E(f.rn)}</span>` : ''}
+    </div>
+  </div>`;
+}
+
+// ── Report page ──
+function renderPageReport() {
+  const drillable = S.ch.filter(id => DR[id]);
+  const catGroups = S.cats.map(cid => {
+    const cat = findCat(cid);
+    const sel = cat.ch.filter(c => S.ch.includes(c.id));
+    const other = S.otherText[cid] || '';
+    return { cat, sel, other };
+  }).filter(g => g.sel.length || g.other.trim());
+  const today = new Date().toLocaleDateString('ja-JP', {year:'numeric',month:'2-digit',day:'2-digit'});
+
+  return `<div class="card-body">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+      <div>
+        <div style="font-size:18px;font-weight:700;color:#111827">${E(S.f.cu)}</div>
+        <div style="font-size:12px;color:#6b7280">${E(S.f.ind)}${S.f.pi ? ' ／ ' + E(S.f.pi) : ''}</div>
+      </div>
+      <div style="text-align:right;font-size:11px;color:#6b7280">
+        <div>ヒアリング日：<strong style="color:#111827">${S.f.hd}</strong></div>
+        <div style="margin-top:2px">作成日：${today}</div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="rpt-sec">選択課題サマリー</div>
+    ${catGroups.map(({ cat, sel, other }) => `
+      <div style="margin-bottom:14px">
+        <div style="font-size:13px;font-weight:600;color:#374151;margin-bottom:6px">${cat.i} ${cat.n}</div>
+        ${sel.length ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:${other?'6px':'0'}">${sel.map(c => `<span class="ch-bdg">${c.l}</span>`).join('')}</div>` : ''}
+        ${other ? `<div style="font-size:12px;color:#374151;padding:8px 12px;background:#fafafa;border-radius:7px;border:1px solid #f3f4f6;line-height:1.6">📝 ${E(other)}</div>` : ''}
+      </div>`).join('')}
+
+    ${drillable.length ? `<div class="divider"></div>
+    <div class="rpt-sec">深掘り診断ヒアリング記録</div>
+    ${drillable.map(id => {
+      const c = findCh(id), d = DR[id], ans = S.drillAns[id] || {};
+      const hasAny = d.q.some((_, qi) => ans[qi] && ans[qi].has !== null);
+      return `<div style="border:1px solid #e5e7eb;border-radius:9px;margin-bottom:10px;overflow:hidden">
+        <div style="padding:11px 15px;background:#f9fafb;font-size:13px;font-weight:600;color:#111827;border-bottom:1px solid #f3f4f6">
+          📊 ${c.l}
+        </div>
+        <div style="padding:14px 16px">
+          ${d.q.map((q, qi) => {
+            const a = ans[qi] || { has: null, text: '' };
+            return `<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f9f9f9">
+              <div style="font-size:11px;font-weight:600;color:#6b7280;margin-bottom:5px">Q${qi+1}. ${q}</div>
+              ${a.has === true ? `<div style="font-size:12px;color:#111827;background:#f0fdf4;padding:8px 11px;border-radius:7px;border:1px solid #bbf7d0;line-height:1.6">${E(a.text) || '（回答記入なし）'}</div>` :
+                a.has === false ? `<div style="font-size:11px;color:#92400e;background:#fffbeb;padding:6px 10px;border-radius:6px;border:1px solid #fde68a">未確認 — 次回ヒアリングで確認予定</div>` :
+                `<div style="font-size:11px;color:#9ca3af">未選択</div>`}
+            </div>`;
+          }).join('')}
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">
+            <span class="sv-lbl">推奨:</span>
+            ${d.sv.map(s => `<span class="sv-tag">${s}</span>`).join('')}
+          </div>
+        </div>
+      </div>`;
+    }).join('')}` : ''}
+  </div>`;
+}
+
+// ── Proposal outline page ──
+function renderPageProposal() {
+  const f = S.f, rt = RT.find(t => t.id === f.rt);
+  const drillable = S.ch.filter(id => DR[id]);
+  const catGroups = S.cats.map(cid => {
+    const cat = findCat(cid);
+    const chs = cat.ch.filter(c => S.ch.includes(c.id));
+    return { cat, chs };
+  }).filter(g => g.chs.length);
+  const allSvcs = [...new Set(drillable.flatMap(id => DR[id]?.sv || []))];
+
+  return `<div class="card-body">
+    <div class="al al-info" style="margin-bottom:16px">
+      <span class="al-ico">ℹ</span>
+      <span style="font-size:12px">診断結果をもとに自動生成した提案書の構成案です。実際の提案書に合わせて編集してください。</span>
+    </div>
+
+    <div class="outline-block">
+      <div class="outline-h1">📋 提案書アウトライン</div>
+      <div style="font-size:12px;color:#6b7280;margin-bottom:12px">
+        提出先：${E(f.cu)}（${E(f.ind)}）
+        ${f.pi ? ` ／ ${E(f.pi)}` : ''} 様<br>
+        提出日：${f.nd}　種別：${rt ? rt.i + ' ' + rt.n : ''}
+      </div>
+
+      <div class="outline-h2">1. エグゼクティブサマリー</div>
+      <div class="outline-li">現状の課題概要と優先度の高い改善ポイント</div>
+      <div class="outline-li">ご提案の全体像と期待効果（KPI改善の方向性）</div>
+
+      <div class="outline-h2">2. 現状分析・課題整理</div>
+      ${catGroups.map(({ cat, chs }, i) => `
+        <div class="outline-li"><strong>${cat.i} ${cat.n}</strong>（${chs.length}件）</div>
+        ${chs.map(c => `<div class="outline-li" style="margin-left:12px">— ${c.l}</div>`).join('')}
+      `).join('')}
+      ${Object.entries(S.otherText).filter(([,v]) => v.trim()).map(([k,v]) => `
+        <div class="outline-li">【その他・${findCat(k)?.n}】${E(v.slice(0,40))}${v.length>40?'…':''}</div>
+      `).join('')}
+
+      <div class="outline-h2">3. 根本原因と背景</div>
+      ${drillable.slice(0,3).map(id => {
+        const d = DR[id], c = findCh(id);
+        return `<div class="outline-li"><strong>${c.l}</strong>：${d.ca[0]}</div>`;
+      }).join('')}
+      ${drillable.length > 3 ? `<div class="outline-li">…他 ${drillable.length - 3} 課題</div>` : ''}
+
+      <div class="outline-h2">4. ご提案施策・アプローチ</div>
+      ${drillable.map(id => {
+        const d = DR[id], c = findCh(id);
+        return `<div class="outline-li"><strong>${c.l}</strong>：${d.ap[0]}</div>`;
+      }).join('')}
+
+      <div class="outline-h2">5. 期待アウトプット</div>
+      ${drillable.map(id => {
+        const d = DR[id];
+        return [...d.ql, ...d.qn.slice(0,1)].map(o => `<div class="outline-li">${o}</div>`).join('');
+      }).join('')}
+
+      <div class="outline-h2">6. 推奨サービス・体制</div>
+      ${allSvcs.map(s => `<div class="outline-li">${s}</div>`).join('')}
+
+      <div class="outline-h2">7. スケジュール・ネクストステップ</div>
+      <div class="outline-li">Phase 1（〜1ヶ月）：現状分析・課題の優先度確定</div>
+      <div class="outline-li">Phase 2（〜3ヶ月）：優先施策の実装・初期効果測定</div>
+      <div class="outline-li">Phase 3（〜6ヶ月）：継続改善・スケールアップ</div>
+
+      <div class="outline-h2">8. 費用概算・投資対効果</div>
+      <div class="outline-li">各施策の概算工数・費用レンジ</div>
+      <div class="outline-li">KPI改善による期待売上インパクト（試算）</div>
+    </div>
+
+    <div style="border-top:1px solid #f3f4f6;margin-top:20px;padding-top:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+        <div style="font-size:13px;font-weight:600;color:#111827">📋 診断データから提案書を自動生成</div>
+        <button onclick="genAI()" id="ai-btn" style="display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:9px;font-size:13px;font-weight:500;cursor:pointer;border:none;background:#059669;color:#fff;font-family:inherit">
+          📄 提案書を自動生成する
+        </button>
+      </div>
+      <div id="ai-area">
+        ${S.aiLoading ? `
+          <div style="padding:20px;text-align:center;color:#6b7280;font-size:13px;background:#f9fafb;border-radius:9px;border:1px solid #e5e7eb">
+            診断データをもとに提案書を生成しています...
+          </div>` : S.aiText ? `
+          <div style="padding:16px;background:#f9fafb;border-radius:9px;border:1px solid #e5e7eb;font-size:13px;color:#111827;line-height:1.8;white-space:pre-wrap">${E(S.aiText)}</div>` : `
+          <div style="font-size:12px;color:#9ca3af;text-align:center;padding:16px 0">
+            ボタンをクリックすると、ヒアリング結果から提案書を自動生成します（外部接続不要）
+          </div>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── Services page ──
+function renderPageServices() {
+  const drillable = S.ch.filter(id => DR[id]);
+  const svcCount = {};
+  drillable.forEach(id => {
+    (DR[id]?.sv || []).forEach(s => { svcCount[s] = (svcCount[s] || 0) + 1; });
+  });
+  const sorted = Object.entries(svcCount).sort((a, b) => b[1] - a[1]);
+  const max = sorted[0]?.[1] || 1;
+
+  if (!sorted.length) return `<div class="card-body"><p style="font-size:12px;color:#9ca3af;text-align:center;padding:24px">深掘り診断の課題が選択されていません</p></div>`;
+
+  return `<div class="card-body">
+    <div class="al al-info" style="margin-bottom:16px">
+      <span class="al-ico">ℹ</span>
+      <span style="font-size:12px">選択課題の深掘り診断結果から、株式会社デジタルアイデンティティの推奨サービスを優先度順に整理しました。</span>
+    </div>
+    <div class="rpt-sec">推奨サービス（優先度順）</div>
+    ${sorted.map(([svc, count]) => {
+      const m = SVC_MASTER[svc] || { ico: '🔧', desc: '', tag: '', kpi: [] };
+      const pct = Math.round(count / max * 100);
+      const relChs = drillable.filter(id => (DR[id]?.sv || []).includes(svc)).map(id => findCh(id)?.l).filter(Boolean);
+      const tagColor = m.tag === 'Digital Marketing' ? '#dbeafe' : m.tag === 'Marketing DX' ? '#f0fdf4' : '#f3f4f6';
+      const tagText = m.tag === 'Digital Marketing' ? '#1d4ed8' : m.tag === 'Marketing DX' ? '#15803d' : '#6b7280';
+      return `<div class="svc-detail-card">
+        <div class="svc-ico-wrap">${m.ico}</div>
+        <div class="svc-content">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap">
+            <div class="svc-nm">${svc}</div>
+            ${m.tag ? `<span style="font-size:10px;padding:1px 8px;border-radius:99px;background:${tagColor};color:${tagText};font-weight:500">${m.tag}</span>` : ''}
+            <span class="badge bg" style="font-size:10px">${count}課題</span>
+          </div>
+          <div class="svc-desc">${m.desc || svc + ' に関する専門サポートを提供します。'}</div>
+          ${m.kpi && m.kpi.length ? `<div class="svc-kpi" style="margin-bottom:6px">
+            ${m.kpi.map(k => `<span class="svc-kpi-tag" style="background:#fef3c7;color:#92400e;border-color:#fde68a">✓ ${k}</span>`).join('')}
+          </div>` : ''}
+          <div class="svc-kpi">
+            ${relChs.map(l => `<span class="svc-kpi-tag">${l.length > 22 ? l.slice(0,22) + '…' : l}</span>`).join('')}
+          </div>
+          <div class="priority-bar"><div class="priority-fill" style="width:${pct}%"></div></div>
+          <div style="font-size:10px;color:#9ca3af;margin-top:3px">課題との関連度 ${pct}%</div>
+        </div>
+      </div>`;
+    }).join('')}
+    <div style="margin-top:14px;padding:12px 14px;background:#f9fafb;border-radius:8px;border:1px solid #f3f4f6">
+      <div style="font-size:11px;font-weight:600;color:#374151;margin-bottom:6px">📞 お問い合わせ先</div>
+      <div style="font-size:12px;color:#6b7280;line-height:1.6">
+        株式会社デジタルアイデンティティ（デジタルアイデンティティグループ 398名）<br>
+        本社：東京都 恵比寿 ／ 大阪・福岡・札幌・名古屋 営業拠点あり<br>
+        業種業界問わず案件継続率90%以上。まずはお気軽にご相談ください。
+      </div>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+//  ACTIONS
+// ═══════════════════════════════════════════
+
+// ─── Step 0 専用: 再描画ゼロのDOM直接操作 ───
+
+// 回答種別ボタン選択（DOM直接操作、render()呼ばない）
+function selectRT(id) {
+  S.f.rt = id;
+  // ボタンのスタイル切り替え
+  document.querySelectorAll('#rt-grid .reply-card').forEach(btn => {
+    const isThis = btn.dataset.rt === id;
+    btn.classList.toggle('sel', isThis);
+    const nm = btn.querySelector('.reply-nm');
+    if (nm) nm.classList.toggle('s', isThis);
+  });
+  // 補足欄を表示
+  const supp = document.getElementById('supp-area');
+  if (supp) {
+    supp.style.display = '';
+    const rt = RT.find(t => t.id === id);
+    const lbl = document.getElementById('supp-label');
+    if (lbl && rt) lbl.innerHTML = `${rt.i} ${rt.n}の補足 <span class="opt">任意</span>`;
+  }
+  // エラーを消す
+  const errEl = document.getElementById('err-rt');
+  if (errEl) errEl.style.display = 'none';
+}
+
+// Step 0 のDOMからstateに値を読み込む（goNext前に呼ぶ）
+function collectStep0FromDOM() {
+  ['cu','pi','rn'].forEach(k => {
+    const el = document.getElementById('f-' + k);
+    if (el) S.f[k] = el.value;
+  });
+  const ind = document.getElementById('f-ind');
+  if (ind) S.f.ind = ind.value;
+  const hd = document.getElementById('f-hd');
+  if (hd) S.f.hd = hd.value;
+  const nd = document.getElementById('f-nd');
+  if (nd) S.f.nd = nd.value;
+}
+
+// 日付バリデーション警告（再描画なし）
+function checkDateWarn() {
+  const hd = document.getElementById('f-hd');
+  const nd = document.getElementById('f-nd');
+  const warn = document.getElementById('date-warn');
+  if (hd && nd && warn) {
+    const show = hd.value && nd.value && nd.value <= hd.value;
+    warn.style.display = show ? '' : 'none';
+    if (nd) nd.classList.toggle('err', show);
+  }
+}
+
+// Step 0 以外の選択系（カテゴリ等）は即再描画
+function sf(k, v) { S.f[k] = v; if (S.errors[k]) delete S.errors[k]; S.alert = ''; render(); }
+
+// テキストエリア（その他欄）も再描画しない
+function setOther(catId, v) { S.otherText[catId] = v; }
+
+// 深掘りテキスト（回答欄）も再描画しない
+function setAnsTextOnly(chId, qi, text) {
+  if (!S.drillAns[chId]) S.drillAns[chId] = {};
+  if (!S.drillAns[chId][qi]) S.drillAns[chId][qi] = { has: true, text: '' };
+  S.drillAns[chId][qi].text = text;
+}
+
+// 旧sfText（念のため残す）
+function sfText(k, v) { S.f[k] = v; }
+function toggleCat(id) { const i = S.cats.indexOf(id); i >= 0 ? S.cats.splice(i,1) : S.cats.push(id); S.alert = ''; render(); }
+function toggleCh(id) { const i = S.ch.indexOf(id); i >= 0 ? S.ch.splice(i,1) : S.ch.push(id); render(); }
+function toggleDrill(id) { S.openDrill[id] = !S.openDrill[id]; render(); }
+function setPage(p) { S.page = p; render(); }
+
+function setAns(chId, qi, has) {
+  if (!S.drillAns[chId]) S.drillAns[chId] = {};
+  if (!S.drillAns[chId][qi]) S.drillAns[chId][qi] = { has: null, text: '' };
+  S.drillAns[chId][qi].has = has;
+  render();
+}
+
+function goBack() { S.step--; S.alert = ''; S.errors = {}; render(); }
+
+function goNext() {
+  // Step 0: DOMから全フィールドを読み込む（再描画なしで入力を受けているため）
+  if (S.step === 0) collectStep0FromDOM();
+
+  // その他テキストエリアも読み込む（Step 2）
+  if (S.step === 2) {
+    CATS.forEach(c => {
+      const el = document.getElementById('other-' + c.id);
+      if (el) S.otherText[c.id] = el.value;
+    });
+  }
+
+  S.errors = {}; S.alert = '';
+  if (S.step === 0) {
+    let ok = true;
+    if (!S.f.cu.trim()) { S.errors.cu = '顧客名を入力してください'; ok = false; }
+    if (!S.f.ind) { S.errors.ind = '業界・業種を選択してください'; ok = false; }
+    if (!S.f.hd) { S.errors.hd = 'ヒアリング日を選択してください'; ok = false; }
+    if (!S.f.nd) { S.errors.nd = '次回回答日を選択してください'; ok = false; }
+    if (S.f.hd && S.f.nd && S.f.nd <= S.f.hd) { S.errors.nd = 'ヒアリング日より後の日付を選択してください'; ok = false; }
+    if (!S.f.rt) { S.errors.rt = '回答内容の種別を選択してください'; ok = false; }
+    if (!ok) { S.alert = '必須項目を入力してください。赤枠の項目を確認してください。'; render(); return; }
+  }
+  if (S.step === 1 && !S.cats.length) { S.alert = '課題カテゴリを1つ以上選択してください。'; render(); return; }
+  if (S.step === 2 && !S.ch.length && !Object.values(S.otherText).some(v => v.trim())) {
+    S.alert = '課題を1つ以上選択するか、その他の欄に記入してください。'; render(); return;
+  }
+  S.step++;
+  if (S.step === 3) {
+    const first = S.ch.find(id => DR[id]);
+    if (first) S.openDrill[first] = true;
+  }
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function finish() {
+  // 確認前に最新テキスト値をDOMから読み込む
+  ['cu','pi','rn'].forEach(k => {
+    const el = document.getElementById('f-' + k);
+    if (el) S.f[k] = el.value;
+  });
+  CATS.forEach(c => {
+    const el = document.getElementById('other-' + c.id);
+    if (el) S.otherText[c.id] = el.value;
+  });
+  S.done = true;
+  S.page = 'summary';
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function restart() {
+  S = {
+    step:0, page:'summary',
+    f:{cu:'',ind:'',pi:'',hd:'',nd:'',rt:'',rn:''},
+    cats:[], ch:[], otherText:{}, openDrill:{}, drillAns:{},
+    errors:{}, alert:'', done:false,
+    aiText:'', aiLoading:false,
+  };
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ─────────────────────────────────────────
+//  印刷 / PDF 出力
+// ─────────────────────────────────────────
+function printReport() {
+  // 印刷前に非表示の全コンテンツを DOM に書き込む
+  const printDiv = document.getElementById('print-all-content');
+  if (!printDiv) return;
+
+  // 全タブを生成してまとめる
+  const today = new Date().toLocaleDateString('ja-JP', {year:'numeric',month:'2-digit',day:'2-digit'});
+  const f = S.f;
+  const rt = RT.find(t => t.id === f.rt);
+
+  printDiv.innerHTML = `
+    <div class="print-header">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+        <div>
+          <div style="font-size:18px;font-weight:700;color:#111827">${CONFIG.appTitle}</div>
+          <div style="font-size:11px;color:#6b7280">診断レポート　作成日：${today}</div>
+        </div>
+        <div style="text-align:right;font-size:11px;color:#6b7280">
+          ${CONFIG.company.name}<br>${CONFIG.company.address}
+        </div>
+      </div>
+      <hr style="border:none;border-top:2px solid #059669;margin-bottom:16px">
+    </div>
+    <div>${renderPageSummary()}</div>
+    <div class="print-page-break"></div>
+    <div>${renderPageReport()}</div>
+    <div class="print-page-break"></div>
+    <div>${renderPageProposal()}</div>
+    <div class="print-page-break"></div>
+    <div>${renderPageServices()}</div>
+  `;
+  window.print();
+}
+
+// ─────────────────────────────────────────
+//  提案書 ローカル生成（API不要・CORS回避）
+// ─────────────────────────────────────────
+function genAI() {
+  S.aiLoading = true;
+  S.aiText = '';
+  render();
+
+  // 非同期に見せるため1フレーム遅らせる
+  setTimeout(() => {
+    S.aiText = buildProposal();
+    S.aiLoading = false;
+    render();
+  }, 600);
+}
+
+function buildProposal() {
+  const f = S.f;
+  const rt = RT.find(t => t.id === f.rt);
+  const drillable = S.ch.filter(id => DR[id]);
+  const svcs = [...new Set(drillable.flatMap(id => DR[id]?.sv || []))];
+  const catGroups = S.cats.map(cid => {
+    const cat = findCat(cid);
+    const chs = cat.ch.filter(c => S.ch.includes(c.id));
+    return { cat, chs };
+  }).filter(g => g.chs.length);
+
+  // 深掘りで「回答あり」のメモを収集
+  const answeredNotes = drillable.map(id => {
+    const c = findCh(id), d = DR[id], ans = S.drillAns[id] || {};
+    const notes = d.q.map((q, qi) => {
+      const a = ans[qi] || {};
+      if (a.has === true && a.text.trim()) return `    ・${q}\n      → ${a.text.trim()}`;
+      return null;
+    }).filter(Boolean);
+    return notes.length ? `  【${c.l}】\n${notes.join('\n')}` : null;
+  }).filter(Boolean);
+
+  // その他記述
+  const otherNotes = Object.entries(S.otherText)
+    .filter(([, v]) => v.trim())
+    .map(([k, v]) => `  ・${findCat(k)?.n}：${v.trim()}`);
+
+  // 根本原因（重複排除）
+  const causes = [...new Set(drillable.flatMap(id => DR[id]?.ca || []))].slice(0, 6);
+
+  // 推奨施策
+  const approaches = drillable.map(id => {
+    const c = findCh(id), d = DR[id];
+    return `  ▶ ${c.l}\n    ${d.ap.join(' / ')}`;
+  });
+
+  // 期待アウトプット
+  const outputs_ql = [...new Set(drillable.flatMap(id => DR[id]?.ql || []))];
+  const outputs_qn = [...new Set(drillable.flatMap(id => DR[id]?.qn || []))];
+
+  // 優先度の高いカテゴリ
+  const topCat = catGroups.length > 0 ? catGroups[0].cat.n : '課題';
+
+  // 業界別KPI目安
+  const kpiHints = {
+    'EC・通販': 'CVR 1.5→3.0%、カート離脱率 80→60%、CPA 30%削減',
+    'IT・SaaS': 'MQL→SQL転換率 20→35%、トライアル登録CVR 2倍、CPA 25%削減',
+    '医療・ヘルスケア': '指名検索流入 1.5倍、オーガニック流入 2倍、予約CVR 10→18%',
+    '不動産': 'オーガニック流入 2倍、問い合わせCVR 1.5→3%、CPA 20%削減',
+    'default': 'CVR 1.5〜2倍改善、CPA 20〜35%削減、オーガニック流入 1.5〜2倍'
+  };
+  const kpi = kpiHints[f.ind] || kpiHints['default'];
+
+  const today = new Date().toLocaleDateString('ja-JP', { year: 'numeric', month: '2-digit', day: '2-digit' });
+
+  const lines = [
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    `  デジタルマーケティング支援 提案書（自動生成）`,
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    `提出先  ：${f.cu}（${f.ind}）${f.pi ? ' ' + f.pi + ' 様' : ' 御中'}`,
+    `提出日  ：${f.nd}　　種別：${rt ? rt.i + ' ' + rt.n : ''}`,
+    `ヒアリング日：${f.hd}　　作成日：${today}`,
+    `作成者  ：株式会社デジタルアイデンティティ`,
+    ``,
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    `1. エグゼクティブサマリー`,
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    `本提案は、${f.cu}様のデジタルマーケティング領域における${catGroups.map(g => g.cat.n).join('・')}を`,
+    `優先的に解決することを目的としています。`,
+    `ヒアリングで確認された ${S.ch.length} 件の課題のうち、特に「${topCat}」が`,
+    `ビジネス成果に直結するため、Phase 1（〜1ヶ月）での集中的な現状分析から着手します。`,
+    `期待されるKPI改善効果として、${kpi} を目標として設定します。`,
+    ``,
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    `2. 現状の課題と優先度`,
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    ...catGroups.map((g, i) => [
+      `【優先度 ${i + 1}位】${g.cat.i} ${g.cat.n}（${g.chs.length}件）`,
+      ...g.chs.map(c => `  ・${c.l}`),
+    ].join('\n')),
+    ...(otherNotes.length ? ['', '【その他・追加背景】', ...otherNotes] : []),
+    ``,
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    `3. 根本原因の分析`,
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    ...causes.map((c, i) => `  ${i + 1}. ${c}`),
+    ``,
+    ...(answeredNotes.length ? [
+      `【ヒアリングで確認された詳細情報】`,
+      ...answeredNotes,
+      ``,
+    ] : []),
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    `4. 推奨施策・分析アプローチ`,
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    ...approaches,
+    ``,
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    `5. 期待アウトプット`,
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    `◆ 定性アウトプット`,
+    ...outputs_ql.map(o => `  ・${o}`),
+    ``,
+    `◆ 定量アウトプット`,
+    ...outputs_qn.map(o => `  ・${o}`),
+    ``,
+    `◆ 期待KPI改善目標（${f.ind}業界ベンチマーク基準）`,
+    `  ・${kpi}`,
+    ``,
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    `6. 推奨サービス・体制`,
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    ...svcs.map(s => `  ・${s}`),
+    ``,
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    `7. 実装スケジュール`,
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    `Phase 1（〜1ヶ月）：現状診断・優先度確定`,
+    `  ・GA4／広告データの統合診断`,
+    `  ・競合比較分析（SimilarWeb / GSC 活用）`,
+    `  ・KPIツリー設計・計測環境の整備`,
+    `  ・優先施策ロードマップ作成`,
+    ``,
+    `Phase 2（〜3ヶ月）：優先施策の実装・初期測定`,
+    `  ・${drillable.length > 0 ? findCh(drillable[0])?.l + ' への対策実施' : '優先課題への対策実施'}`,
+    `  ・A/Bテスト設計・実施（CVR改善）`,
+    `  ・Looker Studio ダッシュボード構築`,
+    `  ・月次KPIレビュー体制の確立`,
+    ``,
+    `Phase 3（〜6ヶ月）：継続改善・スケールアップ`,
+    `  ・施策PDCA高速化（月次→週次レポート）`,
+    `  ・インハウス移管計画の実行`,
+    `  ・新チャネル・セグメントへの展開検討`,
+    `  ・ROI検証・次期施策計画の策定`,
+    ``,
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    `8. 費用概算・投資対効果`,
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    `Phase 1 診断・設計フェーズ：50〜100万円（工数目安：50〜80h）`,
+    `Phase 2 実装・改善フェーズ：月額 30〜80万円（施策内容により変動）`,
+    `Phase 3 運用・拡張フェーズ：月額 20〜60万円（内製化進捗に応じて逓減）`,
+    ``,
+    `【ROI試算（参考）】`,
+    `  ・CVR 1.5倍改善時：月間CV数が現状比 +50%`,
+    `  ・CPA 30%削減時  ：同予算で獲得件数が約 1.4倍`,
+    `  ・投資回収目安    ：着手から 3〜4ヶ月（業界・施策規模による）`,
+    ``,
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    `9. ネクストステップ`,
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    `  1. 本提案内容のご確認・修正点のフィードバック（${f.nd}まで）`,
+    `  2. キックオフミーティングの日程調整`,
+    `  3. Phase 1 開始に向けたデータアクセス権限の共有`,
+    ``,
+    `ご不明な点はお気軽にお問い合わせください。`,
+    `株式会社デジタルアイデンティティ（本社：東京都 恵比寿）`,
+    `業種業界問わず案件継続率90%以上。`,
+  ];
+
+  return lines.join('\n');
+}
+
+// Init
+function initApp() {
+  // ヘッダーロゴを CONFIG から生成
+  const logoEl = document.getElementById('hdr-logo');
+  if (logoEl) {
+    const dots = CONFIG.company.logoColors.map(c =>
+      `<span style="background:${c};border-radius:1px;width:7px;height:7px;display:block"></span>`
+    ).join('');
+    logoEl.innerHTML = `
+      <span style="display:grid;grid-template-columns:1fr 1fr;gap:2px;width:16px">${dots}</span>
+      <span>${CONFIG.company.name}</span>
+    `;
+  }
+  // ページタイトルを CONFIG から設定
+  document.title = `${CONFIG.appTitle} ${CONFIG.appVersion}｜${CONFIG.company.name}`;
+  render();
+}
+initApp();
+</script>
+</body>
+</html>
